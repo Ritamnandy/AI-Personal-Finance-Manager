@@ -1,0 +1,32 @@
+
+
+
+services:
+  PostGreSQL:
+    image: postgres:18-alpine
+    container_name: postgres_DB
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: finance_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    restart: on-failure
+
+  Redis:
+    image: redis:8-alpine
+    container_name: redis_cache
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/var/lib/redis
+    restart: on-failure
+
+
+
+
+volumes:
+  postgres_data:
+  redis_data:
