@@ -1,0 +1,70 @@
+import Nodemailer from "nodemailer"
+import { passwordChangedTemplate, resetPasswordTemplate, verifyEmailTemplate, welcomeTemplate } from "./templates/email.templetes.js"
+import { logger } from "../utils/logger.js";
+import type { ChangedPasswordConfirmation, ResetPassword, VerifyEmail, WellcomeMail } from "../types/email.types.js";
+
+const transporter = Nodemailer.createTransport( {
+    service: "gmail",
+    auth: {
+        user: process.env.MAIL_USER as string,
+        pass: process.env.MAIL_PASSWORD as string,
+    },
+} );
+
+
+const sendMail = async (
+    to: string,
+    subject: string,
+    html: string,
+) =>
+{
+    try
+    {
+        await transporter.sendMail( {
+            from: `"Finance Manager" <${ process.env.MAIL_USER as string }>`,
+            to,
+            subject,
+            html,
+        } );
+        logger.info( `Email sent successfully` );
+    } catch ( error )
+    {
+        logger.error( { error }, "Failed to send email" );
+        throw error instanceof Error ? error : new Error( "Failed to send verification email" );
+    }
+
+}
+
+
+
+
+
+// ---- one method per email type ----
+
+const sendWelcomeEmail = ( { toEmail, name }: WellcomeMail ) =>
+{
+    return sendMail( toEmail, `Welcome to Finance Manager!`, welcomeTemplate( name ) );
+}
+
+const sendVerifyEmailMail = ( { toEmail, name, otp }: VerifyEmail ) =>
+{
+    return sendMail( toEmail, 'Verify your email', verifyEmailTemplate( otp, name, 10 ) );
+}
+
+const sendResetPasswordMail = ( { toEmail, name, otp }: ResetPassword ) =>
+{
+    return sendMail( toEmail, 'Reset your password', resetPasswordTemplate( otp, name, 10 ) );
+}
+
+const sendPasswordChangedMail = ( { toEmail, name }: ChangedPasswordConfirmation ) =>
+{
+    return sendMail( toEmail, 'Your password was changed', passwordChangedTemplate( name ) );
+}
+
+export
+{
+    sendWelcomeEmail,
+    sendVerifyEmailMail,
+    sendResetPasswordMail,
+    sendPasswordChangedMail,
+}
