@@ -2,12 +2,13 @@ import Nodemailer from "nodemailer"
 import { passwordChangedTemplate, resetPasswordTemplate, verifyEmailTemplate, welcomeTemplate } from "./templates/email.templetes.js"
 import { logger } from "../utils/logger.js";
 import type { ChangedPasswordConfirmation, ResetPassword, VerifyEmail, WellcomeMail } from "../types/email.types.js";
+import { env } from "../config/env.config.js";
 
 const transporter = Nodemailer.createTransport( {
     service: "gmail",
     auth: {
-        user: process.env.MAIL_USER as string,
-        pass: process.env.MAIL_PASSWORD as string,
+        user: env.MAIL_USER,
+        pass: env.MAIL_PASSWORD,
     },
 } );
 
