@@ -16,10 +16,11 @@ CREATE TYPE "UserStatus" AS ENUM ('ACTIVE', 'SUSPENDED', 'DELETED');
 -- CreateTable
 CREATE TABLE "users" (
     "id" TEXT NOT NULL,
-    "name" TEXT NOT NULL,
+    "fullName" TEXT NOT NULL,
     "email" TEXT NOT NULL,
     "google_id" TEXT,
     "password" TEXT,
+    "isVerified" BOOLEAN NOT NULL DEFAULT false,
     "avatar" TEXT,
     "currency" TEXT NOT NULL DEFAULT 'INR',
     "status" "UserStatus" NOT NULL DEFAULT 'ACTIVE',
