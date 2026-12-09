@@ -5,7 +5,10 @@
     "private": true,
     "scripts": {
         "build": "tsc",
-        "start": "node dist/src/index.js"
+        "start": "node dist/src/index.js",
+        "dev": "bun --watch src/index.ts",
+        "test": "bun --env-file=.env.test test",
+        "test:coverage": "bun --env-file=.env.test test --coverage --coverage-threshold=80"
     },
     "peerDependencies": {
         "typescript": "^7.0.2"
