@@ -10,6 +10,8 @@ import morgan from "morgan";
 import { logger } from "./utils/logger.js";
 import { authRouter } from "./routes/auth.routes.js";
 import { userRouter } from "./routes/user.routes.js";
+import { accountRouter } from "./routes/account.routes.js";
+import { transactionRouter } from "./routes/transaction.routes.js";
 import "./jobs/workers.jobs.js"
 const app = express();
 
@@ -45,6 +47,8 @@ app.get( "/", ( req, res ) =>
 app.use( "/api/v1/auth", authRouter )
 // app.use( "/api/v1/todos", todoRouter )
 app.use( "/api/v1/users", userRouter )
+app.use( "/api/v1/accounts", accountRouter )
+app.use( "/api/v1/transactions", transactionRouter )
 // app.use( "/api/v1/ai", aiRouter )
 
 app.use( notFound )
