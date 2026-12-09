@@ -1,6 +1,6 @@
 
 import type { Request, Response, NextFunction } from "express";
-import type { Handler } from "../types/handler.types";
+import type { Handler } from "../types/handler.types.js";
 
 
 const asyncHandler = ( fn: Handler ) =>

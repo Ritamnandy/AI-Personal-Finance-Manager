@@ -17,6 +17,7 @@ interface IAuthRepository
     loginWithGoogle: ( data: GoogleOauthBody ) => Promise<UserModel | null>
     linkWithGoogle: ( userId: string, googleId: string ) => Promise<UserModel | null>
     rotateRefreshToken ( userId: string, oldHash: string, newHash: string ): Promise<boolean>
+    getAuthUserById ( id: string ): Promise<{ email: string; id: string; isVerified: boolean; refreshTokens: string | null; } | null>
 }
 
 export type { IAuthRepository }

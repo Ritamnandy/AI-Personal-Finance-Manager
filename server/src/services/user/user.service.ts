@@ -11,6 +11,8 @@ import { logger } from "../../utils/logger.js";
 import { ApiError } from "../../utils/apiError.js";
 import { AVATAR_FOLDER, deleteImage, uploadImage } from "../../utils/image.upload.js";
 import { fileTypeFromBuffer } from 'file-type';
+import { userRepository } from "../../repositories/user.repository.js";
+import { cacheRepository } from "../../repositories/cache.ripository.js";
 
 type ProfileImageFile = { buffer: Buffer; originalname: string };
 
@@ -91,6 +93,14 @@ export class UserService {
         return extension;
     }
 
+    async updateProfile ( userId: string, input: UpdateProfileInput ): Promise<PublicUser>
+    {
+        const user = await this.repository.updateProfile( userId, input );
+        if ( !user ) throw ApiError.notFound( "User not found" );
+        await this.clearCachedProfile( userId );
+        return user;
+    }
+
     /** কখনো throw করে না: মুছতে না পারলে শুধু লগ */
     private async deleteImageSafely ( publicId: string, userId: string, what: string ): Promise<void>
     {
@@ -149,11 +159,11 @@ export class UserService {
             previousPublicId.startsWith( `${ AVATAR_FOLDER }/` )
         )
         {
-            // response-এ ল্যাটেন্সি না যোগ করতে background-এ
+            // response-
             void this.deleteImageSafely( previousPublicId, userId, 'previous profile image' );
         }
 
-        // cache ব্যর্থ হলে আপলোড ব্যর্থ নয়
+        
         await this.clearCachedProfile( userId ).catch( ( err ) =>
             logger.warn( { userId, err }, 'Could not clear cached profile' )
         );
@@ -161,3 +171,6 @@ export class UserService {
         return user;
     }
 }
+
+
+export const userService = new UserService( userRepository, cacheRepository );

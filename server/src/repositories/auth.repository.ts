@@ -34,6 +34,20 @@ class AuthRepository implements IAuthRepository
             handlePrismaError( error, 'createUser' );
         }
     }
+    async getAuthUserById ( id: string )
+    {
+        try
+        {
+            return await prisma.user.findUnique( {
+                where: { id },
+                select: { id: true, email: true, isVerified: true, refreshTokens: true },
+            } );
+        }
+        catch ( error )
+        {
+            handlePrismaError( error, 'getAuthUserById' );
+        }
+    }
 
     async getUserById ( id: string )
     {
