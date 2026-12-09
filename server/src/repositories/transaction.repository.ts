@@ -7,6 +7,7 @@ import { handlePrismaError } from "../utils/prisma.error_handling.js";
 const transactionSelect = {
     id: true, userId: true, accountId: true, categoryId: true, type: true, amount: true,
     description: true, transactionDate: true, createdAt: true, updatedAt: true,
+    account: { select: { name: true, currency: true } },
 } as const;
 type TxClient = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 

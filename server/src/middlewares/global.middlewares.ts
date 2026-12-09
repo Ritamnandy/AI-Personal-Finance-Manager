@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import pg from "pg";
 import { ApiError } from "../utils/apiError.js";
 import { logger } from "../utils/logger.js";
+import { captureError } from "../observability/error-tracking.js";
 
 const { DatabaseError } = pg;
 
@@ -177,9 +178,8 @@ const errorHandler = (
 
     if ( error.statusCode >= 500 )
     {
-        logger.error(
-            `[${ new Date().toISOString() }] ${ req.method } ${ req.originalUrl } - ERROR: ${ err instanceof Error ? err : error }`
-        );
+        captureError(err, { operation: `${req.method} ${req.path}`, ...(req.requestId ? { requestId: req.requestId } : {}) });
+        logger.error({ requestId: req.requestId, method: req.method, path: req.path, statusCode: error.statusCode, errorName: err instanceof Error ? err.name : "UnknownError" }, "Request failed");
     } else if ( !isProduction )
     {
         logger.warn( `[${ req.method } ${ req.originalUrl }] ${ error.message }` );

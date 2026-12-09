@@ -1,0 +1,1 @@
+export const toolPrompt = `Use read tools for questions. For any create, update, or delete operation, invoke its write tool only after all required arguments are present; the tool returns a confirmation token and does not execute the change until the user sends exactly CONFIRM followed by that token.`;

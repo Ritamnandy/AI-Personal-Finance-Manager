@@ -1,5 +1,5 @@
 import express from "express";
-import { aiRouteLimiter, apiLimiter, userRouteLimiter } from "./middlewares/ratelimit.middlewares.js";
+import { apiLimiter, userRouteLimiter } from "./middlewares/ratelimit.middlewares.js";
 import compression from "compression"
 import helmet from "helmet"
 import requestIp from "request-ip"
@@ -10,6 +10,13 @@ import morgan from "morgan";
 import { logger } from "./utils/logger.js";
 import { authRouter } from "./routes/auth.routes.js";
 import { userRouter } from "./routes/user.routes.js";
+import { categoryRouter } from "./routes/category.routes.js";
+import { budgetRouter } from "./routes/budget.routes.js";
+import { analyticsRouter } from "./routes/analytics.routes.js";
+import { reportRouter } from "./routes/report.routes.js";
+import { aiRouter } from "./ai/ai.routes.js";
+import { metricsMiddleware } from "./observability/metrics.js";
+import { tracingMiddleware } from "./observability/tracing.js";
 import { accountRouter } from "./routes/account.routes.js";
 import { transactionRouter } from "./routes/transaction.routes.js";
 import "./jobs/workers.jobs.js"
@@ -24,6 +31,8 @@ app.use( express.urlencoded( { extended: true, limit: "30kb" } ) )
 app.use( compression() )
 app.use( requestIp.mw() )
 app.use( requestLogger )
+app.use( tracingMiddleware )
+app.use( metricsMiddleware )
 
 app.use( express.static( "public" ) )
 
@@ -35,7 +44,6 @@ app.use( morgan( "combined", {
 
 app.use( "/api/v1", apiLimiter );
 app.use( "/api/v1/users", userRouteLimiter );
-app.use( "/api/v1/ai", aiRouteLimiter );
 
 app.get( "/", ( req, res ) =>
 {
@@ -45,11 +53,15 @@ app.get( "/", ( req, res ) =>
 
 
 app.use( "/api/v1/auth", authRouter )
-// app.use( "/api/v1/todos", todoRouter )
 app.use( "/api/v1/users", userRouter )
 app.use( "/api/v1/accounts", accountRouter )
 app.use( "/api/v1/transactions", transactionRouter )
-// app.use( "/api/v1/ai", aiRouter )
+app.use( "/api/v1/categories", categoryRouter )
+app.use( "/api/v1/budgets", budgetRouter )
+app.use( "/api/v1/analytics", analyticsRouter )
+app.use( "/api/v1/reports", reportRouter )
+app.use( "/api/v1/ai", aiRouter )
+
 
 app.use( notFound )
 

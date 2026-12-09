@@ -87,16 +87,16 @@ export function handlePrismaError( error: unknown, context: string, notFoundMsg 
 
     if ( error instanceof Prisma.PrismaClientValidationError )
     {
-        logger.error( { context, err: error }, 'Prisma validation error' );
+        logger.error( { context, errorName: error.name }, 'Prisma validation error' );
         throw ApiError.badRequest( 'Invalid data provided to database operation' );
     }
 
     if ( error instanceof Prisma.PrismaClientInitializationError )
     {
-        logger.error( { context, err: error }, 'Prisma initialization error' );
+        logger.error( { context, errorName: error.name }, 'Prisma initialization error' );
         throw ApiError.serviceUnavailable( 'Service temporarily unavailable' );
     }
 
-    logger.error( { context, err: error }, 'Unexpected error' );
+    logger.error( { context, errorName: error instanceof Error ? error.name : "UnknownError" }, 'Unexpected database operation error' );
     throw ApiError.internalServerError( 'Database operation failed, please try again later' );
 }

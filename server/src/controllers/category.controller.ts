@@ -1,0 +1,12 @@
+import type { Request, Response } from "express";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { ApiError } from "../utils/apiError.js";
+import { ApiResponse } from "../utils/apiResponse.js";
+import { categoryService } from "../services/category/category.service.js";
+const userId = (req: Request) => { const id = req.user?.id; if (!id) throw ApiError.unauthorized("Unauthorized request"); return id; };
+const resourceId = (req: Request) => { const id = req.params.id; if (typeof id !== "string") throw ApiError.badRequest("Invalid resource ID"); return id; };
+export const createCategory = asyncHandler(async (req: Request, res: Response) => res.status(201).json(ApiResponse.created("Category created successfully", await categoryService.create(userId(req), req.body))));
+export const listCategories = asyncHandler(async (req: Request, res: Response) => res.status(200).json(ApiResponse.ok("Categories retrieved successfully", await categoryService.list(userId(req), res.locals.validatedQuery))));
+export const getCategory = asyncHandler(async (req: Request, res: Response) => res.status(200).json(ApiResponse.ok("Category retrieved successfully", await categoryService.get(userId(req), resourceId(req)))));
+export const updateCategory = asyncHandler(async (req: Request, res: Response) => res.status(200).json(ApiResponse.ok("Category updated successfully", await categoryService.update(userId(req), resourceId(req), req.body))));
+export const deleteCategory = asyncHandler(async (req: Request, res: Response) => { await categoryService.delete(userId(req), resourceId(req)); return res.status(200).json(ApiResponse.ok("Category deleted successfully", null)); });

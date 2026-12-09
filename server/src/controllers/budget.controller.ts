@@ -1,0 +1,14 @@
+import type { Request, Response } from "express";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { ApiError } from "../utils/apiError.js";
+import { ApiResponse } from "../utils/apiResponse.js";
+import { budgetService } from "../services/budget/budget.service.js";
+const userId = (req: Request) => { const id = req.user?.id; if (!id) throw ApiError.unauthorized("Unauthorized request"); return id; };
+const id = (req: Request) => { const value = req.params.id; if (typeof value !== "string") throw ApiError.badRequest("Invalid resource ID"); return value; };
+export const createBudget = asyncHandler(async (req: Request, res: Response) => res.status(201).json(ApiResponse.created("Budget created successfully", await budgetService.create(userId(req), req.body))));
+export const listBudgets = asyncHandler(async (req: Request, res: Response) => res.status(200).json(ApiResponse.ok("Budgets retrieved successfully", await budgetService.list(userId(req), res.locals.validatedQuery.month))));
+export const getBudget = asyncHandler(async (req: Request, res: Response) => res.status(200).json(ApiResponse.ok("Budget retrieved successfully", await budgetService.get(userId(req), id(req)))));
+export const updateBudget = asyncHandler(async (req: Request, res: Response) => res.status(200).json(ApiResponse.ok("Budget updated successfully", await budgetService.update(userId(req), id(req), req.body))));
+export const deleteBudget = asyncHandler(async (req: Request, res: Response) => { await budgetService.delete(userId(req), id(req)); return res.status(200).json(ApiResponse.ok("Budget deleted successfully", null)); });
+export const getBudgetProgress = asyncHandler(async (req: Request, res: Response) => res.status(200).json(ApiResponse.ok("Budget progress retrieved successfully", await budgetService.progress(userId(req), id(req)))));
+export const getBudgetSummary = asyncHandler(async (req: Request, res: Response) => res.status(200).json(ApiResponse.ok("Budget summary retrieved successfully", await budgetService.summary(userId(req), res.locals.validatedQuery.month))));

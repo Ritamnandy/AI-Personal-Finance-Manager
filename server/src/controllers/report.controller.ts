@@ -1,0 +1,10 @@
+import type { Request, Response } from "express";
+import { ApiError } from "../utils/apiError.js";
+import { ApiResponse } from "../utils/apiResponse.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { reportService } from "../services/report/report.service.js";
+const userId = (req: Request) => { const id = req.user?.id; if (!id) throw ApiError.unauthorized("Unauthorized request"); return id; };
+export const monthlyReport = asyncHandler(async (req: Request, res: Response) => res.status(200).json(ApiResponse.ok("Monthly report generated successfully", await reportService.monthly(userId(req), res.locals.validatedQuery.month))));
+export const customReport = asyncHandler(async (req: Request, res: Response) => res.status(200).json(ApiResponse.ok("Custom report generated successfully", await reportService.custom(userId(req), res.locals.validatedQuery))));
+export const categoryReport = asyncHandler(async (req: Request, res: Response) => res.status(200).json(ApiResponse.ok("Category report generated successfully", await reportService.categories(userId(req), res.locals.validatedQuery.month))));
+export const budgetReport = asyncHandler(async (req: Request, res: Response) => res.status(200).json(ApiResponse.ok("Budget report generated successfully", await reportService.budgets(userId(req), res.locals.validatedQuery.month))));

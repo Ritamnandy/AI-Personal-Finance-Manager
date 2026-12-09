@@ -1,0 +1,12 @@
+import { z } from "zod";
+const id = z.string().uuid();
+const money = z.string().regex(/^(?:0|[1-9]\d{0,12})(?:\.\d{1,2})?$/).refine((v) => v !== "0" && Number(v) > 0, "Amount must be greater than zero");
+const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((v) => { const d = new Date(`${v}T00:00:00.000Z`); return !Number.isNaN(d.valueOf()) && d.toISOString().slice(0, 10) === v; }, "Invalid date");
+const shape = { categoryId: id.nullable().optional(), amount: money, period: z.enum(["WEEKLY", "MONTHLY", "YEARLY"]).default("MONTHLY"), startDate: date, endDate: date, alertThreshold: z.number().int().min(1).max(100).default(80) };
+const create = z.object(shape).strict().refine((v) => v.startDate <= v.endDate, { message: "startDate must be on or before endDate", path: ["startDate"] });
+const update = z.object({ categoryId: id.nullable().optional(), amount: money.optional(), period: shape.period.optional(), startDate: date.optional(), endDate: date.optional(), alertThreshold: z.number().int().min(1).max(100).optional() }).strict().refine((v) => Object.keys(v).length > 0).refine((v) => !v.startDate || !v.endDate || v.startDate <= v.endDate, { message: "startDate must be on or before endDate", path: ["startDate"] });
+const params = z.object({ id }).strict();
+const query = z.object({ month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional() }).strict();
+export const budgetValidation = { create, update, params, query };
+export type BudgetCreate = z.infer<typeof create>;
+export type BudgetUpdate = z.infer<typeof update>;
