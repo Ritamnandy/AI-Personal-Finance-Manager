@@ -20,6 +20,27 @@ class CacheRepository implements ICacheRepository
     {
         await redis.expire( key, ttlSeconds );
     }
+    async setIfNotExists ( key: string, value: string, ttl: number ): Promise<boolean>
+    {
+        const result = await redis.set( key, value, 'EX', ttl, 'NX' );
+        return result === 'OK';
+    }
+    async ttl ( key: string ): Promise<number>
+    {
+        return await redis.ttl( key );
+    }
+    async incr ( key: string, ttl: number ): Promise<number>
+    {
+        const result = await redis.incr( key );
+        if ( result === 1 ) await redis.expire( key, ttl );
+        return result;
+    }
+    async getAndDelete ( key: string ): Promise<string | null>
+    {
+        const result = await redis.get( key );
+        await redis.del( key );
+        return result;
+    }
 }
 
 

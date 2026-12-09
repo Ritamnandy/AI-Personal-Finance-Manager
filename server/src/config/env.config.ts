@@ -1,4 +1,3 @@
-
 import "dotenv/config";
 import { z } from "zod";
 import { logger } from "../utils/logger.js";
@@ -75,7 +74,8 @@ const envSchema = z.object( {
         .string()
         .regex( /^\d+[smhd]$/, "Invalid refresh token expiration format" )
         .default( "60d" ),
-
+    OTP_HMAC_SECRET: z.string()
+        .min( 32, "OTP_HMAC_SECRET must be at least 32 characters" ),
     // Redis
     REDIS_URL: z
         .string()

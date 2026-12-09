@@ -27,8 +27,13 @@ const generateOtp = (): string =>
 };
 
 
-const safeEqual = ( aOtp: string, bOtp: string ) =>
-    aOtp.length === bOtp.length && crypto.timingSafeEqual( Buffer.from( aOtp ), Buffer.from( bOtp ) )
+const safeEqual = ( aValue: string, bValue: string ) =>
+{
+    const aBuf = Buffer.from( aValue, "hex" );
+    const bBuf = Buffer.from( bValue, "hex" );
+    return aBuf.length === bBuf.length && crypto.timingSafeEqual( aBuf, bBuf );
+}
+
 
 
 const createHashData = ( value: string ) =>

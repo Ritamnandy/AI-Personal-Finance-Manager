@@ -12,10 +12,11 @@ interface IAuthRepository
     setRefreshToken: ( userId: string, refreshToken: string ) => Promise<boolean>
     createUser: ( user: RegisterInput ) => Promise<UserModel | null>
     logout: ( userId: string ) => Promise<boolean>
-    setUserPassword: ( userId: string, password: string ) => Promise<boolean>
+    resetPasswordAndRevokeSessions ( userId: string, passwordHash: string ): Promise<boolean>
     getUserByGoogleId: ( googleId: string ) => Promise<UserModel | null>
     loginWithGoogle: ( data: GoogleOauthBody ) => Promise<UserModel | null>
     linkWithGoogle: ( userId: string, googleId: string ) => Promise<UserModel | null>
+    rotateRefreshToken ( userId: string, oldHash: string, newHash: string ): Promise<boolean>
 }
 
 export type { IAuthRepository }

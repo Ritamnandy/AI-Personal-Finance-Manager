@@ -6,6 +6,10 @@ interface ICacheRepository
     get ( key: string ): Promise<string | null>
     delete ( key: string ): Promise<number>
     keepAlive ( key: string, ttlSeconds: number ): Promise<void>
+    setIfNotExists ( key: string, value: string, ttl: number ): Promise<boolean>
+    ttl ( key: string ): Promise<number>
+    incr ( key: string, ttl: number ): Promise<number>
+    getAndDelete ( key: string ): Promise<string | null>
 }
 
 export type { ICacheRepository }

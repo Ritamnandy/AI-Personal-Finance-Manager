@@ -5,6 +5,7 @@ import type { IUserProfileRepository, PublicUser } from "../interfaces/user.repo
 import { ApiError } from "../utils/apiError.js";
 import { logger } from "../utils/logger.js";
 import type { UpdateProfileInput } from "../validators/auth.validate.js";
+import { handlePrismaError } from "../utils/prisma.error_handling.js";
 
 const publicUserSelect = {
     id: true,
@@ -18,19 +19,7 @@ const publicUserSelect = {
 
 class UserRepository implements IUserProfileRepository
 {
-    private handleError ( error: unknown, context: string ): never
-    {
-        if ( error instanceof PrismaClientKnownRequestError )
-        {
-            if ( error.code === "P2002" ) throw ApiError.conflict( "An account with this email already exists" );
-            if ( error.code === "P2025" ) throw ApiError.notFound( "User not found" );
-            logger.error( { context, code: error.code, error: error.message }, "User database operation failed" );
-        } else
-        {
-            logger.error( { context, error }, "User database operation failed" );
-        }
-        throw ApiError.internalServerError( "User operation failed. Please try again later." );
-    }
+   
 
     async getProfile ( userId: string ): Promise<PublicUser | null>
     {
@@ -39,7 +28,7 @@ class UserRepository implements IUserProfileRepository
             return await prisma.user.findUnique( { where: { id: userId }, select: publicUserSelect } );
         } catch ( error )
         {
-            this.handleError( error, "getProfile" );
+            handlePrismaError( error, "getProfile" );
         }
     }
 
@@ -62,7 +51,7 @@ class UserRepository implements IUserProfileRepository
             } );
         } catch ( error )
         {
-            this.handleError( error, "updateProfile" );
+            handlePrismaError( error, "updateProfile" );
             throw error;
         }
     }
@@ -79,7 +68,7 @@ class UserRepository implements IUserProfileRepository
             } );
         } catch ( error )
         {
-            this.handleError( error, "updateProfileImage" );
+            handlePrismaError( error, "updateProfileImage" );
         }
     }
 }

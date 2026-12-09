@@ -89,6 +89,11 @@ class ApiError extends Error
         return new ApiError( 500, message, error )
     }
 
+    static serviceUnavailable ( message: string = "Service temporarily unavailable", error: ( string | object )[] = [] ): ApiError
+    {
+        return new ApiError( 503, message, error )
+    }
+
     static fromMongoDuplicateKey ( field: string )
     {
         return new ApiError( 409, `${ field } already exists`, [ `Duplicate value for field: ${ field }` ] )

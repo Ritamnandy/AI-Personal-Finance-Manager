@@ -8,43 +8,12 @@ import type { RegisterInput } from "../validators/auth.validate.js";
 import { prisma } from "../config/prisma.config.js";
 import type { GoogleOauthBody } from "../types/google_oauth_body.types.js";
 import type { UserModel } from "../../generated/prisma/models/User.js";
+import { handlePrismaError } from "../utils/prisma.error_handling.js";
 
 
 class AuthRepository implements IAuthRepository
 {
-    private handleError ( error: unknown, context: string, notFoundMsg: string = "Resource not found" ): never
-    {
-        if ( error instanceof PrismaClientKnownRequestError )
-        {
-            switch ( error.code )
-            {
-                case 'p2002':
-                    logger.warn( `[${ context }] Unique constraint violation: ${ JSON.stringify( error.meta?.target ) }`, )
-                    throw ApiError.conflict( 'A record with these details already exists' );
-                case 'p2025':
-                    logger.warn( `[${ context }] Record not found` );
-                    throw ApiError.notFound( notFoundMsg );
 
-                default:
-                    logger.error(
-                        `[${ context }] Prisma error ${ error.code }: ${ error.message }`,
-                    );
-                    throw ApiError.internalServerError( 'Database operation failed' );
-            }
-        }
-        if ( error instanceof PrismaClientValidationError )
-        {
-            logger.error(
-                `[${ context }] Prisma validation error: ${ error.message }`,
-            );
-            throw ApiError.badRequest( 'Invalid data provided to database operation' );
-        }
-        logger.error(
-            ( error as Error )?.stack,
-            `[${ context }] Unexpected error: ${ ( error as Error )?.message }`,
-        );
-        throw ApiError.internalServerError( 'Database operation failed, please try again later' );
-    }
     async createUser ( user: RegisterInput ): Promise<UserModel | null>
     {
         try
@@ -62,7 +31,7 @@ class AuthRepository implements IAuthRepository
         }
         catch ( error )
         {
-            this.handleError( error, 'createUser' );
+            handlePrismaError( error, 'createUser' );
         }
     }
 
@@ -78,7 +47,7 @@ class AuthRepository implements IAuthRepository
         }
         catch ( error )
         {
-            this.handleError( error, 'findUserById' );
+            handlePrismaError( error, 'findUserById' );
         }
     }
 
@@ -94,7 +63,7 @@ class AuthRepository implements IAuthRepository
         }
         catch ( error )
         {
-            this.handleError( error, 'findUserById' );
+            handlePrismaError( error, 'findUserById' );
         }
     }
 
@@ -115,27 +84,23 @@ class AuthRepository implements IAuthRepository
         }
         catch ( error )
         {
-            this.handleError( error, 'logout' );
+            handlePrismaError( error, 'logout' );
         }
     }
 
-    async setUserPassword ( userId: string, password: string )
+    async resetPasswordAndRevokeSessions ( userId: string, passwordHash: string ): Promise<boolean>
     {
         try
         {
-            const response = await prisma.user.update( {
-                where: {
-                    id: userId,
-                },
-                data: {
-                    password: password,
-                },
-            } )
-            return response ? true : false;
+            await prisma.user.update( {
+                where: { id: userId },
+                data: { password: passwordHash, refreshTokens: null }, 
+            } );
+            return true;
         }
         catch ( error )
         {
-            this.handleError( error, 'updateUserPassword' );
+            handlePrismaError( error, 'resetPasswordAndRevokeSessions' );
         }
     }
 
@@ -143,20 +108,32 @@ class AuthRepository implements IAuthRepository
     {
         try
         {
-            return await prisma.user.update( {
-                where: {
-                    id: userId,
-                },
-                data: {
-                    googleId: googleId,
-                    isVerified: true,
-                    password: null,
-                }
-            } )
+            return await prisma.$transaction( async ( tx ) =>
+            {
+                const current = await tx.user.findUnique( {
+                    where: { id: userId },
+                    select: { isVerified: true },
+                } );
+                if ( !current ) return null;
+
+                // googleId either null or the same as the one being linked
+                const { count } = await tx.user.updateMany( {
+                    where: { id: userId, OR: [ { googleId: null }, { googleId } ] },
+                    data: {
+                        googleId,
+                        isVerified: true,
+                        // If the account was unverified, clear the password and refresh tokens
+                        ...( current.isVerified ? {} : { password: null, refreshTokens: null } ),
+                    },
+                } );
+                if ( count !== 1 ) return null;
+
+                return tx.user.findUnique( { where: { id: userId } } );
+            } );
         }
         catch ( error )
         {
-            this.handleError( error, 'linkWithGoogle' );
+            handlePrismaError( error, 'linkWithGoogle' );
         }
     }
 
@@ -178,7 +155,7 @@ class AuthRepository implements IAuthRepository
         }
         catch ( error )
         {
-            this.handleError( error, 'googleLogin' );
+            handlePrismaError( error, 'googleLogin' );
         }
     }
 
@@ -193,7 +170,7 @@ class AuthRepository implements IAuthRepository
             } )
         } catch ( error )
         {
-            this.handleError( error, 'findUserByGoogleId' );
+            handlePrismaError( error, 'findUserByGoogleId' );
         }
     }
 
@@ -212,8 +189,17 @@ class AuthRepository implements IAuthRepository
             return response ? true : false;
         } catch ( error )
         {
-            this.handleError( error, 'setRefreshToken' );
+            handlePrismaError( error, 'setRefreshToken' );
         }
+    }
+
+    async rotateRefreshToken ( userId: string, oldHash: string, newHash: string ): Promise<boolean>
+    {
+        const { count } = await prisma.user.updateMany( {
+            where: { id: userId, refreshTokens: oldHash },
+            data: { refreshTokens: newHash },
+        } );
+        return count === 1;
     }
 
 
