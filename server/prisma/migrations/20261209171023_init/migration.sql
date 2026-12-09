@@ -11,7 +11,7 @@ CREATE TYPE "BudgetPeriod" AS ENUM ('WEEKLY', 'MONTHLY', 'YEARLY');
 CREATE TYPE "MessageRole" AS ENUM ('USER', 'ASSISTANT', 'SYSTEM');
 
 -- CreateEnum
-CREATE TYPE "UserStatus" AS ENUM ('ACTIVE', 'SUSPENDED', 'DELETED');
+CREATE TYPE "UserStatus" AS ENUM ('ACTIVE', 'SUSPENDED', 'DELETED', 'LOGGED_OUT');
 
 -- CreateTable
 CREATE TABLE "users" (
@@ -22,6 +22,7 @@ CREATE TABLE "users" (
     "password" TEXT,
     "isVerified" BOOLEAN NOT NULL DEFAULT false,
     "avatar" TEXT,
+    "avatar_public_id" TEXT,
     "currency" TEXT NOT NULL DEFAULT 'INR',
     "status" "UserStatus" NOT NULL DEFAULT 'ACTIVE',
     "refresh_tokens" TEXT,

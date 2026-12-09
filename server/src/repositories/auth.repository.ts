@@ -76,7 +76,7 @@ class AuthRepository implements IAuthRepository
                     id: userId,
                 },
                 data: {
-                    status: 'DELETED',
+                    status: 'LOGGED_OUT',
                     refreshToken: null,
                 },
             } )

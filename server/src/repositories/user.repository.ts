@@ -4,14 +4,14 @@ import type { IUserProfileRepository, PublicUser } from "../interfaces/user.repo
 
 import { ApiError } from "../utils/apiError.js";
 import { logger } from "../utils/logger.js";
-import type { UpdateProfileInput } from "../validators/auth.validate.js";
+import type { UpdateProfileInput } from "../validators/user.validate.js";
 import { handlePrismaError } from "../utils/prisma.error_handling.js";
 
 const publicUserSelect = {
     id: true,
     fullName: true,
     email: true,
-    profileImage: true,
+    avatar: true,
     isVerified: true,
     createdAt: true,
     updatedAt: true,
@@ -19,7 +19,7 @@ const publicUserSelect = {
 
 class UserRepository implements IUserProfileRepository
 {
-   
+
 
     async getProfile ( userId: string ): Promise<PublicUser | null>
     {
@@ -57,18 +57,34 @@ class UserRepository implements IUserProfileRepository
     }
 
 
-    async updateProfileImage ( userId: string, profileImage: string ): Promise<PublicUser | null>
+    async updateProfileImage (
+        userId: string,
+        imageUrl: string,
+        publicId: string,
+    ): Promise<{ user: PublicUser; previousPublicId: string | null } | null>
     {
         try
         {
-            return await prisma.user.update( {
-                where: { id: userId },
-                data: { avatar: profileImage },
-                select: publicUserSelect,
+            return await prisma.$transaction( async ( tx ) =>
+            {
+
+                const rows = await tx.$queryRaw<{ avatarPublicId: string | null }[]>`
+                SELECT "avatarPublicId" FROM "User" WHERE id = ${ userId } FOR UPDATE
+            `;
+                if ( rows.length === 0 ) return null;
+
+                const user = await tx.user.update( {
+                    where: { id: userId },
+                    data: { avatar: imageUrl, avatarPublicId: publicId },
+                    select: publicUserSelect, // আপনার বর্তমান select
+                } );
+
+                return { user, previousPublicId: rows[ 0 ]!.avatarPublicId };
             } );
-        } catch ( error )
+        }
+        catch ( error )
         {
-            handlePrismaError( error, "updateProfileImage" );
+            handlePrismaError( error, 'updateProfileImage' );
         }
     }
 }

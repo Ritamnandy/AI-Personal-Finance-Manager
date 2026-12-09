@@ -4,210 +4,212 @@
 // Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+    provider = "prisma-client"
+    output   = "../generated/prisma"
 }
 
 datasource db {
-  provider = "postgresql"
+    provider = "postgresql"
 }
 
 enum TransactionType {
-  INCOME
-  EXPENSE
+    INCOME
+    EXPENSE
 }
 
 enum CategoryType {
-  INCOME
-  EXPENSE
-  BOTH
+    INCOME
+    EXPENSE
+    BOTH
 }
 
 enum BudgetPeriod {
-  WEEKLY
-  MONTHLY
-  YEARLY
+    WEEKLY
+    MONTHLY
+    YEARLY
 }
 
 enum MessageRole {
-  USER
-  ASSISTANT
-  SYSTEM
+    USER
+    ASSISTANT
+    SYSTEM
 }
 
 enum UserStatus {
-  ACTIVE
-  SUSPENDED
-  DELETED
+    ACTIVE
+    SUSPENDED
+    DELETED
+    LOGGED_OUT
 }
 
 model User {
-  id            String     @id @default(uuid())
-  fullName      String
-  email         String     @unique
-  googleId      String?    @unique @map("google_id")
-  password      String?
-  isVerified    Boolean    @default(false)
-  avatar        String?
-  currency      String     @default("INR")
-  status        UserStatus @default(ACTIVE)
-  refreshTokens String?    @map("refresh_tokens")
+    id            String     @id @default(uuid())
+    fullName      String
+    email         String     @unique
+    googleId      String?    @unique @map("google_id")
+    password      String?
+    isVerified    Boolean    @default(false)
+    avatar        String?
+    avatarPublicId String?    @map("avatar_public_id")
+    currency      String     @default("INR")
+    status        UserStatus @default(ACTIVE)
+    refreshTokens String?    @map("refresh_tokens")
 
-  transactions  Transaction[]
-  categories    Category[]
-  budgets       Budget[]
-  accounts      Account[]
-  reports       MonthlyReport[]
-  conversations AiConversation[]
+    transactions  Transaction[]
+    categories    Category[]
+    budgets       Budget[]
+    accounts      Account[]
+    reports       MonthlyReport[]
+    conversations AiConversation[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 
-  @@map("users")
+    @@map("users")
 }
 
 model Category {
-  id       String       @id @default(uuid())
-  userId   String?
-  name     String
-  type     CategoryType
-  icon     String?
-  color    String?
-  isActive Boolean      @default(true)
+    id       String       @id @default(uuid())
+    userId   String?
+    name     String
+    type     CategoryType
+    icon     String?
+    color    String?
+    isActive Boolean      @default(true)
 
-  user         User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  transactions Transaction[]
-  budgets      Budget[]
+    user         User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+    transactions Transaction[]
+    budgets      Budget[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 
-  @@unique([userId, name, type])
-  @@index([userId, type])
-  @@map("categories")
+    @@unique([userId, name, type])
+    @@index([userId, type])
+    @@map("categories")
 }
 
 model Transaction {
-  id         String  @id @default(uuid())
-  userId     String
-  categoryId String
-  accountId  String?
+    id         String  @id @default(uuid())
+    userId     String
+    categoryId String
+    accountId  String?
 
-  type        TransactionType
-  amount      Decimal         @db.Decimal(15, 2)
-  description String?
+    type        TransactionType
+    amount      Decimal         @db.Decimal(15, 2)
+    description String?
 
-  transactionDate DateTime @db.Date
+    transactionDate DateTime @db.Date
 
-  deletedAt DateTime?
+    deletedAt DateTime?
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+    category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
-  account Account? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+    account Account? @relation(fields: [accountId], references: [id], onDelete: SetNull)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 
-  @@index([userId, transactionDate])
-  @@index([userId, type, transactionDate])
-  @@index([userId, categoryId, transactionDate])
-  @@map("transactions")
+    @@index([userId, transactionDate])
+    @@index([userId, type, transactionDate])
+    @@index([userId, categoryId, transactionDate])
+    @@map("transactions")
 }
 
 model Account {
-  id       String  @id @default(uuid())
-  userId   String
-  name     String
-  type     String
-  balance  Decimal @default(0) @db.Decimal(15, 2)
-  currency String  @default("INR")
+    id       String  @id @default(uuid())
+    userId   String
+    name     String
+    type     String
+    balance  Decimal @default(0) @db.Decimal(15, 2)
+    currency String  @default("INR")
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  transactions Transaction[]
+    transactions Transaction[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 
-  @@index([userId])
-  @@map("accounts")
+    @@index([userId])
+    @@map("accounts")
 }
 
 model Budget {
-  id         String @id @default(uuid())
-  userId     String
-  categoryId String
+    id         String @id @default(uuid())
+    userId     String
+    categoryId String
 
-  amount Decimal      @db.Decimal(15, 2)
-  period BudgetPeriod @default(MONTHLY)
+    amount Decimal      @db.Decimal(15, 2)
+    period BudgetPeriod @default(MONTHLY)
 
-  startDate DateTime @db.Date
-  endDate   DateTime @db.Date
+    startDate DateTime @db.Date
+    endDate   DateTime @db.Date
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+    category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 
-  @@index([userId, startDate, endDate])
-  @@index([userId, categoryId])
-  @@map("budgets")
+    @@index([userId, startDate, endDate])
+    @@index([userId, categoryId])
+    @@map("budgets")
 }
 
 model MonthlyReport {
-  id     String @id @default(uuid())
-  userId String
+    id     String @id @default(uuid())
+    userId String
 
-  month DateTime @db.Date
+    month DateTime @db.Date
 
-  totalIncome  Decimal @db.Decimal(15, 2)
-  totalExpense Decimal @db.Decimal(15, 2)
-  totalSavings Decimal @db.Decimal(15, 2)
+    totalIncome  Decimal @db.Decimal(15, 2)
+    totalExpense Decimal @db.Decimal(15, 2)
+    totalSavings Decimal @db.Decimal(15, 2)
 
-  summary Json?
+    summary Json?
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  generatedAt DateTime @default(now())
+    generatedAt DateTime @default(now())
 
-  @@unique([userId, month])
-  @@map("monthly_reports")
+    @@unique([userId, month])
+    @@map("monthly_reports")
 }
 
 model AiConversation {
-  id     String  @id @default(uuid())
-  userId String
-  title  String?
+    id     String  @id @default(uuid())
+    userId String
+    title  String?
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  messages AiMessage[]
+    messages AiMessage[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 
-  @@index([userId, updatedAt])
-  @@map("ai_conversations")
+    @@index([userId, updatedAt])
+    @@map("ai_conversations")
 }
 
 model AiMessage {
-  id             String @id @default(uuid())
-  conversationId String
+    id             String @id @default(uuid())
+    conversationId String
 
-  role    MessageRole
-  content String
+    role    MessageRole
+    content String
 
-  responseType String?
-  metadata     Json?
+    responseType String?
+    metadata     Json?
 
-  conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+    conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
-  createdAt DateTime @default(now())
+    createdAt DateTime @default(now())
 
-  @@index([conversationId, createdAt])
-  @@map("ai_messages")
+    @@index([conversationId, createdAt])
+    @@map("ai_messages")
 }

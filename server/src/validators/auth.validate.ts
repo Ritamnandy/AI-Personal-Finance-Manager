@@ -116,15 +116,7 @@ const resendCodeSchema = z
     .strict();
 
 // Only fullName is editable. Anything else (role, isVerified, email...) is rejected.
-const updateProfileSchema = z
-    .object( {
-        fullName: fullNameField.optional(),
-    } )
-    .strict()
-    .refine(
-        ( data ) => Object.keys( data ).length > 0,
-        { message: "At least one field is required to update" }
-    );
+
 
 /* -------------------------------------------------------------------------- */
 /*  Types                                                                     */
@@ -138,7 +130,7 @@ type ForgetPasswordInput = z.infer<typeof forgetPasswordSchema>
 type ResetPasswordInput = z.infer<typeof resetpasswordSchema>
 type ResendCodeInput = z.infer<typeof resendCodeSchema>
 type LogoutInput = z.infer<typeof logoutSchema>
-type UpdateProfileInput = z.infer<typeof updateProfileSchema>
+
 
 // (kept your original export name so existing imports don't break)
 export const valivationScheme = {
@@ -149,7 +141,6 @@ export const valivationScheme = {
     forgetPassword: forgetPasswordSchema,
     resetPassword: resetpasswordSchema,
     resendCode: resendCodeSchema,
-    updateProfile: updateProfileSchema,
     logout: logoutSchema,
 }
 
@@ -162,7 +153,7 @@ export type {
     ResetPasswordInput,
     ResendCodeInput,
     LogoutInput,
-    UpdateProfileInput,
+
 }
 
 
