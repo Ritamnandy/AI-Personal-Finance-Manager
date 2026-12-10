@@ -33,7 +33,7 @@ export const createAgentComponents = ( userId: string, pending: PendingAction[],
     const agentNode = async ( state: AgentStateType ) =>
     {
         const history = state.messages.filter( ( message ) => !( message instanceof SystemMessage ) );
-        const messages = [ new SystemMessage( `${ systemPrompt }\n${ financePrompt }\n${ toolPrompt }\n${ runtimeContext( { baseCurrency } ) }` ), ...history ];
+        const messages = [ new SystemMessage( `${ systemPrompt }\n${ financePrompt }\n${ toolPrompt }\n${ runtimeContext( baseCurrency ? { baseCurrency } : {} ) }` ), ...history ];
         const response = await model.invoke( messages );
         const usage = ( response as unknown as { usage_metadata?: { input_tokens?: number; output_tokens?: number } } ).usage_metadata;
         metrics.modelTokens( usage?.input_tokens ?? 0, usage?.output_tokens ?? 0 );

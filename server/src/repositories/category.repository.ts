@@ -88,8 +88,12 @@ class CategoryRepository
             {
                 const category = await tx.category.findFirst(
                     {
+                        // Defaults are shared rows (userId null); custom categories
+                        // remain scoped to their owner.
                         where: {
-                            id, userId, isActive: true
+                            id,
+                            isActive: true,
+                            OR: [ { userId }, { userId: null } ],
                         },
                         select: { id: true }
                     } );

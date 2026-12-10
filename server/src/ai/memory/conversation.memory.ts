@@ -52,8 +52,8 @@ export class ConversationMemory {
         try {
             return await prisma.$transaction(async (tx) => {
                 const now = new Date();
-                const record = await tx.aiPendingAction.findFirst({ where: { userId, conversationId, tokenHash: hashToken(token), consumedAt: null, expiresAt: { gt: now } }, select: { id: true, action: true } });
-                if (!record) return null;
+                const record = await tx.aiPendingAction.findFirst({ where: { userId, conversationId }, orderBy: { createdAt: "desc" }, select: { id: true, action: true, tokenHash: true, consumedAt: true, expiresAt: true } });
+                if (!record || record.tokenHash !== hashToken(token) || record.consumedAt || record.expiresAt <= now) return null;
                 const action = actionSchema.safeParse(record.action);
                 if (!action.success || action.data.userId !== userId) return null;
                 const consumed = await tx.aiPendingAction.updateMany({ where: { id: record.id, userId, tokenHash: hashToken(token), consumedAt: null, expiresAt: { gt: now } }, data: { consumedAt: now } });

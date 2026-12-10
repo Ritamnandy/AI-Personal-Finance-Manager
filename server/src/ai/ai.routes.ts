@@ -12,7 +12,7 @@ const pageSchema = z.object( { page: z.coerce.number().int().min( 1 ).default( 1
 
 const router = Router();
 
-router.use( aiRouteLimiter, verifyJwt );
+router.use( verifyJwt, aiRouteLimiter );
 router.post( "/chat", validate( bodySchema ), chatController );
 router.get( "/conversations", validate( pageSchema, "query" ), conversationsController );
 router.get( "/conversations/:id/messages", validate( idSchema, "params" ), validate( pageSchema, "query" ), conversationMessagesController );
