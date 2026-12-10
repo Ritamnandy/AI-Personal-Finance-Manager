@@ -15,7 +15,7 @@ import { OtpService } from "./otp.service.js";
 import type { GoogleOauthBody } from "../../types/google_oauth_body.types.js";
 import { isConflictError, isUniqueViolationOn } from "../../utils/prisma.error_handling.js";
 import { randomUUID } from 'node:crypto';
-import { cacheRepository } from "../../repositories/cache.ripository.js";
+import { cacheRepository } from "../../repositories/cache.repository.js";
 import { authRepository } from "../../repositories/auth.repository.js";
 import { emailQueueRepository } from "../../repositories/email_repository.repository.js";
 import type { UserModel } from "../../../generated/prisma/models.js";

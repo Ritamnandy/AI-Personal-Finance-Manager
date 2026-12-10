@@ -3,7 +3,7 @@ import { logger } from "./utils/logger.js";
 import { app } from "./app.js";
 import { env } from "./config/env.config.js";
 
-const PORT = process.env.PORT || env.PORT;
+const PORT = env.PORT || process.env.PORT;
 
 app.listen( PORT, () =>
 {

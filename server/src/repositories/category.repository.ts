@@ -4,38 +4,115 @@ import { ApiError } from "../utils/apiError.js";
 import { handlePrismaError } from "../utils/prisma.error_handling.js";
 import type { CategoryCreate, CategoryUpdate } from "../validators/category.validate.js";
 
-const select = { id: true, userId: true, name: true, type: true, icon: true, color: true, isActive: true, createdAt: true, updatedAt: true } as const;
-class CategoryRepository {
-    create(userId: string, input: CategoryCreate) {
-        return prisma.category.create({ data: { userId, name: input.name, type: input.type, ...(input.icon !== undefined ? { icon: input.icon } : {}), ...(input.color !== undefined ? { color: input.color } : {}) }, select }).catch((e: unknown) => handlePrismaError(e, "category.create"));
+const select = {
+    id: true, userId: true,
+    name: true, type: true,
+    icon: true, color: true,
+    isActive: true,
+    createdAt: true,
+    updatedAt: true
+} as const;
+class CategoryRepository
+{
+    async create ( userId: string, input: CategoryCreate )
+    {
+        try
+        {
+            return await prisma.category.create(
+                {
+                    data: {
+                        userId, name: input.name,
+                        type: input.type, ...( input.icon !== undefined ? { icon: input.icon } : {} ), ...( input.color !== undefined ? { color: input.color } : {} )
+                    },
+                    select
+                } )
+        } catch ( error )
+        {
+            handlePrismaError( error, "category.create" );
+        }
     }
-    list(userId: string, query: { q?: string; type?: "INCOME" | "EXPENSE" | "BOTH" }) {
-        return prisma.category.findMany({ where: { isActive: true, OR: [{ userId }, { userId: null }], ...(query.q ? { name: { contains: query.q, mode: "insensitive" } } : {}), ...(query.type ? { type: query.type } : {}) }, orderBy: [{ userId: "asc" }, { name: "asc" }], select }).catch((e: unknown) => handlePrismaError(e, "category.list"));
+    async list ( userId: string, query: { q?: string; type?: "INCOME" | "EXPENSE" | "BOTH" } )
+    {
+        try
+        {
+            return await prisma.category.findMany( {
+                where:
+                {
+                    isActive: true, OR: [ { userId }, { userId: null } ], ...( query.q ? { name: { contains: query.q, mode: "insensitive" } } : {} ), ...( query.type ? { type: query.type } : {} )
+                }, orderBy: [ { userId: "asc" }, { name: "asc" } ], select
+            } )
+        } catch ( error )
+        {
+            handlePrismaError( error, "category.list" );
+        }
     }
-    find(userId: string, id: string) {
-        return prisma.category.findFirst({ where: { id, isActive: true, OR: [{ userId }, { userId: null }] }, select }).catch((e: unknown) => handlePrismaError(e, "category.find"));
+    async find ( userId: string, id: string )
+    {
+        try
+        {
+            return await prisma.category.findFirst(
+                {
+                    where: {
+                        id, isActive: true,
+                        OR: [ { userId }, { userId: null } ]
+                    },
+                    select
+                } )
+        } catch ( error )
+        {
+            handlePrismaError( error, "category.find" );
+        }
     }
-    async update(userId: string, id: string, input: CategoryUpdate) {
-        try {
-            const data = { ...(input.name !== undefined ? { name: input.name } : {}), ...(input.type !== undefined ? { type: input.type } : {}), ...(input.icon !== undefined ? { icon: input.icon } : {}), ...(input.color !== undefined ? { color: input.color } : {}) };
-            const result = await prisma.category.updateMany({ where: { userId, id, isActive: true }, data });
-            return result.count ? this.find(userId, id) : null;
-        } catch (e) { handlePrismaError(e, "category.update"); }
+    async update ( userId: string, id: string, input: CategoryUpdate )
+    {
+        try
+        {
+            const data = { ...( input.name !== undefined ? { name: input.name } : {} ), ...( input.type !== undefined ? { type: input.type } : {} ), ...( input.icon !== undefined ? { icon: input.icon } : {} ), ...( input.color !== undefined ? { color: input.color } : {} ) };
+            const result = await prisma.category.updateMany(
+                {
+                    where: {
+                        userId,
+                        id,
+                        isActive: true
+                    },
+                    data
+                } );
+            return result.count ? this.find( userId, id ) : null;
+        } catch ( e ) { handlePrismaError( e, "category.update" ); }
     }
-    async delete(userId: string, id: string) {
-        try {
-            return await prisma.$transaction(async (tx) => {
-                const category = await tx.category.findFirst({ where: { id, userId, isActive: true }, select: { id: true } });
-                if (!category) return false;
-                const [transactions, budgets] = await Promise.all([
-                    tx.transaction.count({ where: { categoryId: id } }),
-                    tx.budget.count({ where: { categoryId: id } }),
-                ]);
-                if (transactions || budgets) throw ApiError.conflict("Category is referenced by transactions or budgets");
-                await tx.category.update({ where: { id }, data: { isActive: false } });
+    async delete ( userId: string, id: string )
+    {
+        try
+        {
+            return await prisma.$transaction( async ( tx ) =>
+            {
+                const category = await tx.category.findFirst(
+                    {
+                        where: {
+                            id, userId, isActive: true
+                        },
+                        select: { id: true }
+                    } );
+                if ( !category ) return false;
+                const [ transactions, budgets ] = await Promise.all( [
+                    tx.transaction.count( {
+                        where: { categoryId: id }
+                    } ),
+                    tx.budget.count( {
+                        where: { categoryId: id }
+                    } ),
+                ] );
+                if ( transactions || budgets ) throw ApiError.conflict( "Category is referenced by transactions or budgets" );
+                await tx.category.update( {
+                    where: { id },
+                    data: { isActive: false }
+                } );
                 return true;
-            }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
-        } catch (e) { handlePrismaError(e, "category.delete"); }
+            }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable } );
+        } catch ( e )
+        {
+            handlePrismaError( e, "category.delete" );
+        }
     }
 }
 export const categoryRepository = new CategoryRepository();

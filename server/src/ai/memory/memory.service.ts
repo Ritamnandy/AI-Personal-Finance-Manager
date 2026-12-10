@@ -1,4 +1,5 @@
 import { ApiError } from "../../utils/apiError.js";
+import type { PendingAction, ActionPreview } from "../actions.types.js";
 import { ConversationMemory } from "./conversation.memory.js";
 export class MemoryService {
     constructor(private readonly memory = new ConversationMemory()) {}
@@ -9,10 +10,15 @@ export class MemoryService {
         if (!history) throw ApiError.notFound("Conversation not found");
         return { id, history };
     }
-    append(conversationId: string, role: "USER" | "ASSISTANT", content: string, responseType?: string, metadata?: import("../actions.types.js").StoredPendingAction) {
+    append(conversationId: string, role: "USER" | "ASSISTANT", content: string, responseType?: string, metadata?: Record<string, unknown>) {
         return this.memory.append(conversationId, role, content, responseType, metadata);
     }
-    pending(userId: string, conversationId: string) { return this.memory.latestPending(userId, conversationId); }
-    consume(messageId: string) { return this.memory.consumePending(messageId); }
+    storeProposal(userId: string, conversationId: string, action: PendingAction, token: string, expiresAt: Date, preview: ActionPreview, content: string) {
+        return this.memory.storeProposal(userId, conversationId, action, token, expiresAt, preview, content);
+    }
     claim(userId: string, conversationId: string, token: string) { return this.memory.claimPending(userId, conversationId, token); }
+    list(userId: string, page?: number, limit?: number) { return this.memory.listConversations(userId, page, limit); }
+    messages(userId: string, conversationId: string, page?: number, limit?: number) { return this.memory.listMessages(userId, conversationId, page, limit); }
+    delete(userId: string, conversationId: string) { return this.memory.deleteConversation(userId, conversationId); }
+    baseCurrency(userId: string) { return this.memory.baseCurrency(userId); }
 }

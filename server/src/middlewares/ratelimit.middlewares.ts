@@ -133,14 +133,46 @@ const loginLimiter: RequestHandler[] = [
     createLimiter( { label: "login-account", windowMs: minutes( 15 ), limit: 5, key: emailKey, countFailedOnly: true } ),
 ];
 
-const registerLimiter = createLimiter( { label: "register", windowMs: minutes( 10 ), limit: 10 } );
-const verifyEmailLimiter = createLimiter( { label: "verify-email", windowMs: minutes( 10 ), limit: 20 } );
-const resendCodeLimiter = createLimiter( { label: "resend-code", windowMs: minutes( 10 ), limit: 10 } );
-const forgotPasswordLimiter = createLimiter( { label: "forgot-password", windowMs: minutes( 10 ), limit: 10 } );
-const resetPasswordLimiter = createLimiter( { label: "reset-password", windowMs: minutes( 10 ), limit: 10 } );
-const refreshTokenLimiter = createLimiter( { label: "refresh-token", windowMs: minutes( 10 ), limit: 30 } );
-const googleAuthLimiter = createLimiter( { label: "google-auth", windowMs: minutes( 10 ), limit: 20 } );
-const logoutLimiter = createLimiter( { label: "logout", windowMs: minutes( 10 ), limit: 20 } );
+const registerLimiter = createLimiter( {
+    label: "register",
+    windowMs: minutes( 10 ),
+    limit: 10
+} );
+const verifyEmailLimiter = createLimiter( {
+    label: "verify-email",
+    windowMs: minutes( 10 ),
+    limit: 20
+} );
+const resendCodeLimiter = createLimiter( {
+    label: "resend-code",
+    windowMs: minutes( 10 ),
+    limit: 10
+} );
+const forgotPasswordLimiter = createLimiter( {
+    label: "forgot-password",
+    windowMs: minutes( 10 ),
+    limit: 10
+} );
+const resetPasswordLimiter = createLimiter( {
+    label: "reset-password",
+    windowMs: minutes( 10 ),
+    limit: 10
+} );
+const refreshTokenLimiter = createLimiter( {
+    label: "refresh-token",
+    windowMs: minutes( 10 ),
+    limit: 30
+} );
+const googleAuthLimiter = createLimiter( {
+    label: "google-auth",
+    windowMs: minutes( 10 ),
+    limit: 20
+} );
+const logoutLimiter = createLimiter( {
+    label: "logout",
+    windowMs: minutes( 10 ),
+    limit: 20
+} );
 
 export
 {

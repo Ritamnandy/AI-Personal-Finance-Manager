@@ -12,7 +12,7 @@ import { ApiError } from "../../utils/apiError.js";
 import { AVATAR_FOLDER, deleteImage, uploadImage } from "../../utils/image.upload.js";
 import { fileTypeFromBuffer } from 'file-type';
 import { userRepository } from "../../repositories/user.repository.js";
-import { cacheRepository } from "../../repositories/cache.ripository.js";
+import { cacheRepository } from "../../repositories/cache.repository.js";
 
 type ProfileImageFile = { buffer: Buffer; originalname: string };
 
@@ -24,8 +24,9 @@ const ALLOWED_IMAGE_TYPES = new Map( [
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 
 
-export class UserService {
-    
+export class UserService
+{
+
     constructor (
         private readonly repository: IUserProfileRepository,
         private readonly cache: ICacheRepository,
@@ -163,7 +164,7 @@ export class UserService {
             void this.deleteImageSafely( previousPublicId, userId, 'previous profile image' );
         }
 
-        
+
         await this.clearCachedProfile( userId ).catch( ( err ) =>
             logger.warn( { userId, err }, 'Could not clear cached profile' )
         );

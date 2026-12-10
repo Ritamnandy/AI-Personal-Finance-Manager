@@ -53,13 +53,13 @@ export const verifyJwt = asyncHandler( async ( req: Request, res: Response, next
             logger.warn( { reason: error.name, ip: req.ip }, "Invalid access token" );
             throw reject( res, "TOKEN_INVALID" );
         }
-        throw error; // অপ্রত্যাশিত: global handler 500 দেবে
+        throw error; // unexpected error: global handler 500 will catch it
     }
 
     // step 2: validate payload structure (no casting)
     if (
         typeof payload !== "object" ||
-        payload.type !== "access" || // পুরনো token-এ type নেই, নিচের নোট দেখুন
+        payload.type !== "access" || // old tokens don't have type field, this is expected
         typeof payload.id !== "string"
     )
     {
@@ -75,6 +75,6 @@ export const verifyJwt = asyncHandler( async ( req: Request, res: Response, next
         throw reject( res, "SESSION_INVALID" );
     }
 
-    req.user = { id: user.id, email: user.email }; // email DB থেকে, token থেকে নয়
+    req.user = { id: user.id, email: user.email }; // email from DB, not from token
     next();
 } );
