@@ -1,4 +1,4 @@
-import { ChatGroq } from "@langchain/groq";
+import { ChatOpenAI } from "@langchain/openai";
 import { SystemMessage } from "@langchain/core/messages";
 import { env } from "../../config/env.config.js";
 import { logger } from "../../utils/logger.js";
@@ -23,11 +23,14 @@ export const createAgentComponents = ( userId: string, pending: PendingAction[],
         ...accountTools( userId ), ...categoryTools( userId ), ...transactionTools( userId, pending ), ...budgetTools( userId, pending ),
         ...analyticsTools( userId ), ...reportTools( userId ),
     ];
-    const model = new ChatGroq(
+    const model = new ChatOpenAI(
         {
             apiKey: env.GROQ_API_KEY,
             model: env.GROQ_AI_MODEL,
-            temperature: 0
+            configuration: {
+                baseURL: "https://api.groq.com/openai/v1",
+            },
+            temperature: 0.7,
         }
     ).bindTools( tools );
     const agentNode = async ( state: AgentStateType ) =>
