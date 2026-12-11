@@ -16,19 +16,25 @@ class AuthRepositoryImpl implements AuthRepository {
   final TokenManager tokenManager;
 
   @override
-  Future<AuthSessionResult> register({
-    required String name,
+  Future<String> register({
+    required String fullName,
     required String email,
     required String password,
+  }) => remote.register(fullName: fullName, email: email, password: password);
+
+  @override
+  Future<AuthSessionResult> verifyEmail({
+    required String email,
+    required String otp,
   }) async {
-    final result = await remote.register(
-      name: name,
-      email: email,
-      password: password,
-    );
+    final result = await remote.verifyEmail(email: email, otp: otp);
     await tokenManager.saveTokens(result.tokens);
     return result;
   }
+
+  @override
+  Future<String> resendOtp({required String email}) =>
+      remote.resendOtp(email: email);
 
   @override
   Future<AuthSessionResult> login({
@@ -41,47 +47,30 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<AuthSessionResult> googleSignIn({
-    required String idToken,
-    String? accessToken,
-  }) async {
-    final result = await remote.googleSignIn(
-      idToken: idToken,
-      accessToken: accessToken,
-    );
+  Future<AuthSessionResult> googleSignIn({required String idToken}) async {
+    final result = await remote.googleSignIn(idToken: idToken);
     await tokenManager.saveTokens(result.tokens);
     return result;
   }
 
   @override
   Future<void> logout() async {
-    final refreshToken = await tokenManager.getRefreshToken();
     try {
-      await remote.logout(refreshToken);
+      await remote.logout();
     } finally {
       await tokenManager.clearTokens();
     }
   }
 
   @override
-  Future<void> forgotPassword(String email) => remote.forgotPassword(email);
-
-  @override
-  Future<String?> verifyOtp({required String email, required String otp}) =>
-      remote.verifyOtp(email: email, otp: otp);
+  Future<String?> forgotPassword(String email) => remote.forgotPassword(email);
 
   @override
   Future<void> resetPassword({
-    required String email,
-    required String newPassword,
-    String? otp,
-    String? resetToken,
-  }) => remote.resetPassword(
-    email: email,
-    newPassword: newPassword,
-    otp: otp,
-    resetToken: resetToken,
-  );
+    required String token,
+    required String otp,
+    required String password,
+  }) => remote.resetPassword(token: token, otp: otp, password: password);
 
   @override
   Future<UserModel> getCurrentUser() => remote.getCurrentUser();

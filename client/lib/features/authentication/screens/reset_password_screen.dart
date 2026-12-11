@@ -18,12 +18,20 @@ class ResetPasswordScreen extends StatefulWidget {
 
 class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _otpController;
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
   bool _obscure = true;
 
   @override
+  void initState() {
+    super.initState();
+    _otpController = TextEditingController(text: widget.otp ?? '');
+  }
+
+  @override
   void dispose() {
+    _otpController.dispose();
     _passwordController.dispose();
     _confirmController.dispose();
     super.dispose();
@@ -32,11 +40,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     final auth = context.read<AuthProvider>();
-    final email = widget.email ?? auth.pendingResetEmail ?? '';
     final ok = await auth.resetPassword(
-      email: email,
+      otp: _otpController.text.trim(),
       newPassword: _passwordController.text,
-      otp: widget.otp,
     );
     if (!mounted) return;
     if (ok) {
@@ -80,6 +86,21 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   ),
                   const SizedBox(height: 16),
                 ],
+                if (widget.otp == null || widget.otp!.isEmpty) ...[
+                  TextFormField(
+                    controller: _otpController,
+                    keyboardType: TextInputType.number,
+                    maxLength: 6,
+                    decoration: const InputDecoration(
+                      labelText: '6-Digit Verification Code',
+                      hintText: '000000',
+                      prefixIcon: Icon(Icons.pin_outlined),
+                      counterText: '',
+                    ),
+                    validator: AuthValidators.otp,
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 TextFormField(
                   controller: _passwordController,
                   obscureText: _obscure,
@@ -96,9 +117,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       onPressed: () => setState(() => _obscure = !_obscure),
                     ),
                   ),
-                  validator: (v) => (v == null || v.length < 8)
-                      ? 'Password must be at least 8 characters'
-                      : null,
+                  validator: AuthValidators.newPassword,
                 ),
                 PasswordStrengthBar(password: _passwordController.text),
                 const SizedBox(height: 16),

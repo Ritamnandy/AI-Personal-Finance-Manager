@@ -104,14 +104,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     hintText: 'you@example.com',
                     prefixIcon: Icon(Icons.email_outlined),
                   ),
-                  validator: (value) {
-                    final v = value?.trim() ?? '';
-                    if (v.isEmpty) return 'Please enter your email';
-                    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v)) {
-                      return 'Please enter a valid email address';
-                    }
-                    return null;
-                  },
+                  validator: AuthValidators.email,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
@@ -132,15 +125,7 @@ class _SignInScreenState extends State<SignInScreen> {
                           setState(() => _obscurePassword = !_obscurePassword),
                     ),
                   ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your password';
-                    }
-                    if (value.length < 6) {
-                      return 'Password must be at least 6 characters';
-                    }
-                    return null;
-                  },
+                  validator: AuthValidators.loginPassword,
                 ),
                 const SizedBox(height: 8),
                 Row(

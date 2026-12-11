@@ -41,31 +41,30 @@ class _TestAuthRepo implements AuthRepository {
     tokens: const TokenPair(accessToken: 'a', refreshToken: 'r'),
   );
   @override
-  Future<AuthSessionResult> register({
-    required String name,
+  Future<String> register({
+    required String fullName,
     required String email,
     required String password,
-  }) => login(email: email, password: password);
+  }) async => 'OTP sent';
   @override
-  Future<AuthSessionResult> googleSignIn({
-    required String idToken,
-    String? accessToken,
-  }) => login(email: 'g@flowza.ai', password: '');
+  Future<AuthSessionResult> verifyEmail({
+    required String email,
+    required String otp,
+  }) => login(email: email, password: '');
+  @override
+  Future<String> resendOtp({required String email}) async => 'OTP resent';
+  @override
+  Future<AuthSessionResult> googleSignIn({required String idToken}) =>
+      login(email: 'g@flowza.ai', password: '');
   @override
   Future<void> logout() async {}
   @override
-  Future<void> forgotPassword(String email) async {}
-  @override
-  Future<String?> verifyOtp({
-    required String email,
-    required String otp,
-  }) async => null;
+  Future<String?> forgotPassword(String email) async => 'reset-tok';
   @override
   Future<void> resetPassword({
-    required String email,
-    required String newPassword,
-    String? otp,
-    String? resetToken,
+    required String token,
+    required String otp,
+    required String password,
   }) async {}
   @override
   Future<UserModel> updateProfile({

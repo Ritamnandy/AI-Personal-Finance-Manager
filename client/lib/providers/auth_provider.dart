@@ -72,6 +72,7 @@ class AuthProvider extends ChangeNotifier {
   String? _error;
   String? _rememberedEmail;
   bool _onboardingCompleted = false;
+  String? _pendingVerificationEmail;
   String? _pendingResetEmail;
   String? _verifiedResetToken;
 
@@ -82,6 +83,7 @@ class AuthProvider extends ChangeNotifier {
   String? get error => _error;
   String? get rememberedEmail => _rememberedEmail;
   bool get onboardingCompleted => _onboardingCompleted;
+  String? get pendingVerificationEmail => _pendingVerificationEmail;
   String? get pendingResetEmail => _pendingResetEmail;
   String? get verifiedResetToken => _verifiedResetToken;
 
@@ -164,15 +166,13 @@ class AuthProvider extends ChangeNotifier {
   }) async {
     _setLoading(true);
     try {
-      final result = await _repository.register(
-        name: name,
+      await _repository.register(
+        fullName: name,
         email: email,
         password: password,
       );
-      _user = result.user;
-      _status = result.requiresEmailVerification
-          ? AuthStatus.requiresVerification
-          : AuthStatus.authenticated;
+      _pendingVerificationEmail = email;
+      _status = AuthStatus.requiresVerification;
       _setLoading(false);
       return true;
     } on ApiException catch (e) {
@@ -182,6 +182,46 @@ class AuthProvider extends ChangeNotifier {
       _setError('Unable to create account. Please try again.');
       return false;
     }
+  }
+
+  Future<bool> verifyEmail({required String email, required String otp}) async {
+    _setLoading(true);
+    try {
+      final result = await _repository.verifyEmail(email: email, otp: otp);
+      _user = result.user;
+      _pendingVerificationEmail = null;
+      _status = AuthStatus.authenticated;
+      _setLoading(false);
+      return true;
+    } on ApiException catch (e) {
+      _setError(e.message);
+      return false;
+    } catch (_) {
+      _setError('Invalid or expired verification code.');
+      return false;
+    }
+  }
+
+  Future<bool> resendVerificationOtp(String email) async {
+    _setLoading(true);
+    try {
+      await _repository.resendOtp(email: email);
+      _setLoading(false);
+      return true;
+    } on ApiException catch (e) {
+      _setError(e.message);
+      return false;
+    } catch (_) {
+      _setError('Unable to resend verification code. Please try again.');
+      return false;
+    }
+  }
+
+  void cancelVerification() {
+    _pendingVerificationEmail = null;
+    _status = AuthStatus.unauthenticated;
+    _error = null;
+    notifyListeners();
   }
 
   Future<bool> signInWithGoogle() async {
@@ -209,7 +249,7 @@ class AuthProvider extends ChangeNotifier {
   Future<bool> forgotPassword(String email) async {
     _setLoading(true);
     try {
-      await _repository.forgotPassword(email);
+      _verifiedResetToken = await _repository.forgotPassword(email);
       _pendingResetEmail = email;
       _setLoading(false);
       return true;
@@ -222,34 +262,22 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> verifyOtp({required String email, required String otp}) async {
-    _setLoading(true);
-    try {
-      _verifiedResetToken = await _repository.verifyOtp(email: email, otp: otp);
-      _pendingResetEmail = email;
-      _setLoading(false);
-      return true;
-    } on ApiException catch (e) {
-      _setError(e.message);
-      return false;
-    } catch (_) {
-      _setError('Invalid or expired verification code.');
+  Future<bool> resetPassword({
+    required String otp,
+    required String newPassword,
+    String? token,
+  }) async {
+    final resetToken = token ?? _verifiedResetToken;
+    if (resetToken == null || resetToken.isEmpty) {
+      _setError('Reset session expired. Please request a new code.');
       return false;
     }
-  }
-
-  Future<bool> resetPassword({
-    required String email,
-    required String newPassword,
-    String? otp,
-  }) async {
     _setLoading(true);
     try {
       await _repository.resetPassword(
-        email: email,
-        newPassword: newPassword,
+        token: resetToken,
         otp: otp,
-        resetToken: _verifiedResetToken,
+        password: newPassword,
       );
       _pendingResetEmail = null;
       _verifiedResetToken = null;

@@ -97,7 +97,7 @@ void main() {
         }),
       );
 
-      final res = await client.get(ApiEndpoints.analyticsDashboard);
+      final res = await client.get(ApiEndpoints.analyticsOverview);
       expect(refreshCalls, 1);
       expect(protectedCalls, 2);
       expect(await storage.getAccessToken(), 'new-access');

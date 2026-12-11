@@ -1,33 +1,34 @@
 import '../../data/models/user_model.dart';
 
 abstract interface class AuthRepository {
-  Future<AuthSessionResult> register({
-    required String name,
+  Future<String> register({
+    required String fullName,
     required String email,
     required String password,
   });
+
+  Future<AuthSessionResult> verifyEmail({
+    required String email,
+    required String otp,
+  });
+
+  Future<String> resendOtp({required String email});
 
   Future<AuthSessionResult> login({
     required String email,
     required String password,
   });
 
-  Future<AuthSessionResult> googleSignIn({
-    required String idToken,
-    String? accessToken,
-  });
+  Future<AuthSessionResult> googleSignIn({required String idToken});
 
   Future<void> logout();
 
-  Future<void> forgotPassword(String email);
-
-  Future<String?> verifyOtp({required String email, required String otp});
+  Future<String?> forgotPassword(String email);
 
   Future<void> resetPassword({
-    required String email,
-    required String newPassword,
-    String? otp,
-    String? resetToken,
+    required String token,
+    required String otp,
+    required String password,
   });
 
   Future<UserModel> getCurrentUser();

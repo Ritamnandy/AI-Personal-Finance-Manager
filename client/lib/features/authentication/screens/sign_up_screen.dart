@@ -107,9 +107,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     hintText: 'Aarav Sharma',
                     prefixIcon: Icon(Icons.person_outline_rounded),
                   ),
-                  validator: (v) => (v == null || v.trim().length < 2)
-                      ? 'Please enter your full name'
-                      : null,
+                  validator: AuthValidators.fullName,
                 ),
                 const SizedBox(height: 14),
                 TextFormField(
@@ -121,14 +119,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     hintText: 'you@example.com',
                     prefixIcon: Icon(Icons.email_outlined),
                   ),
-                  validator: (value) {
-                    final v = value?.trim() ?? '';
-                    if (v.isEmpty) return 'Please enter your email';
-                    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v)) {
-                      return 'Please enter a valid email address';
-                    }
-                    return null;
-                  },
+                  validator: AuthValidators.email,
                 ),
                 const SizedBox(height: 14),
                 TextFormField(
@@ -149,12 +140,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           setState(() => _obscurePassword = !_obscurePassword),
                     ),
                   ),
-                  validator: (value) {
-                    if (value == null || value.length < 8) {
-                      return 'Password must be at least 8 characters';
-                    }
-                    return null;
-                  },
+                  validator: AuthValidators.newPassword,
                 ),
                 PasswordStrengthBar(password: _passwordController.text),
                 const SizedBox(height: 14),

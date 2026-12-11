@@ -30,22 +30,27 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<AuthSessionResult> register({
-    required String name,
+  Future<String> register({
+    required String fullName,
     required String email,
     required String password,
-  }) async {
-    return AuthSessionResult(
-      user: UserModel(id: 'u2', name: name, email: email),
-      tokens: const TokenPair(accessToken: 'acc2', refreshToken: 'ref2'),
-    );
-  }
+  }) async => 'OTP sent successfully, please verify your email.';
 
   @override
-  Future<AuthSessionResult> googleSignIn({
-    required String idToken,
-    String? accessToken,
-  }) async {
+  Future<AuthSessionResult> verifyEmail({
+    required String email,
+    required String otp,
+  }) async => AuthSessionResult(
+    user: UserModel(id: 'u2', name: 'Aarav Sharma', email: email),
+    tokens: const TokenPair(accessToken: 'acc2', refreshToken: 'ref2'),
+  );
+
+  @override
+  Future<String> resendOtp({required String email}) async =>
+      'OTP resent successfully.';
+
+  @override
+  Future<AuthSessionResult> googleSignIn({required String idToken}) async {
     return AuthSessionResult(
       user: currentUser,
       tokens: const TokenPair(accessToken: 'g-acc', refreshToken: 'g-ref'),
@@ -56,20 +61,13 @@ class FakeAuthRepository implements AuthRepository {
   Future<void> logout() async {}
 
   @override
-  Future<void> forgotPassword(String email) async {}
-
-  @override
-  Future<String?> verifyOtp({
-    required String email,
-    required String otp,
-  }) async => 'reset-tok';
+  Future<String?> forgotPassword(String email) async => 'raw-reset-tok';
 
   @override
   Future<void> resetPassword({
-    required String email,
-    required String newPassword,
-    String? otp,
-    String? resetToken,
+    required String token,
+    required String otp,
+    required String password,
   }) async {}
 
   @override
@@ -154,5 +152,49 @@ void main() {
     await auth.handleSessionExpired();
     expect(auth.isAuthenticated, isFalse);
     expect(auth.error, contains('session expired'));
+  });
+
+  test('register requires OTP verification before authenticating', () async {
+    final auth = AuthProvider(
+      repository: FakeAuthRepository(),
+      tokenManager: TokenManager(storage: InMemoryTokenStorage()),
+      googleClient: FakeGoogleClient(),
+    );
+
+    final registered = await auth.register(
+      name: 'Aarav Sharma',
+      email: 'aarav@flowza.ai',
+      password: 'Password1!',
+    );
+    expect(registered, isTrue);
+    expect(auth.status, AuthStatus.requiresVerification);
+    expect(auth.pendingVerificationEmail, 'aarav@flowza.ai');
+
+    final verified = await auth.verifyEmail(
+      email: 'aarav@flowza.ai',
+      otp: '123456',
+    );
+    expect(verified, isTrue);
+    expect(auth.isAuthenticated, isTrue);
+    expect(auth.pendingVerificationEmail, isNull);
+  });
+
+  test('forgotPassword stores reset token and resetPassword clears it', () async {
+    final auth = AuthProvider(
+      repository: FakeAuthRepository(),
+      tokenManager: TokenManager(storage: InMemoryTokenStorage()),
+      googleClient: FakeGoogleClient(),
+    );
+
+    final sent = await auth.forgotPassword('aarav@flowza.ai');
+    expect(sent, isTrue);
+    expect(auth.verifiedResetToken, 'raw-reset-tok');
+
+    final resetOk = await auth.resetPassword(
+      otp: '123456',
+      newPassword: 'NewPassword1!',
+    );
+    expect(resetOk, isTrue);
+    expect(auth.verifiedResetToken, isNull);
   });
 }

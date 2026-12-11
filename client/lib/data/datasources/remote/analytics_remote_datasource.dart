@@ -9,7 +9,7 @@ class AnalyticsRemoteDataSource {
   final DioClient _client;
 
   Future<DashboardSummaryModel> getDashboard() async {
-    final res = await _client.get(ApiEndpoints.analyticsDashboard);
+    final res = await _client.get(ApiEndpoints.analyticsOverview);
     return ApiResponse.parse(
       res.data,
       (json) => DashboardSummaryModel.fromJson(json as Map<String, dynamic>),
@@ -62,9 +62,12 @@ class AnalyticsRemoteDataSource {
   }
 
   Future<FinancialReportModel> generateReport({int? month, int? year}) async {
-    final res = await _client.post(
-      ApiEndpoints.reportsGenerate,
-      data: {'month': ?month, 'year': ?year},
+    final formattedMonth = (month != null && year != null)
+        ? '$year-${month.toString().padLeft(2, '0')}'
+        : null;
+    final res = await _client.get(
+      ApiEndpoints.reportsMonthly,
+      queryParameters: {if (formattedMonth != null) 'month': formattedMonth},
     );
     return ApiResponse.parse(
       res.data,

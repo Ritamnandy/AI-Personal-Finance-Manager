@@ -101,9 +101,12 @@ class PasswordStrengthBar extends StatelessWidget {
   int get _score {
     var score = 0;
     if (password.length >= 8) score++;
-    if (RegExp(r'[A-Z]').hasMatch(password)) score++;
+    if (RegExp(r'[A-Z]').hasMatch(password) &&
+        RegExp(r'[a-z]').hasMatch(password)) {
+      score++;
+    }
     if (RegExp(r'[0-9]').hasMatch(password)) score++;
-    if (RegExp(r'[!@#\$%^&*(),.?":{}|<>]').hasMatch(password)) score++;
+    if (RegExp(r'[^A-Za-z0-9]').hasMatch(password)) score++;
     return score;
   }
 
@@ -146,5 +149,68 @@ class PasswordStrengthBar extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+/// Shared form validators matching the backend Zod schemas in `auth.validate.ts`.
+abstract final class AuthValidators {
+  static final RegExp _nameRegex = RegExp(
+    r"^[\p{L}\p{M}\s'.-]+$",
+    unicode: true,
+  );
+  static final RegExp _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  static final RegExp _otpRegex = RegExp(r'^\d{6}$');
+
+  static String? fullName(String? value) {
+    final v = value?.trim() ?? '';
+    if (v.isEmpty) return 'Full name is required';
+    if (v.length < 3) return 'Full name must be at least 3 characters';
+    if (v.length > 50) return 'Full name must be at most 50 characters';
+    if (!_nameRegex.hasMatch(v)) {
+      return "Full name can only contain letters, spaces, ', . and -";
+    }
+    return null;
+  }
+
+  static String? email(String? value) {
+    final v = value?.trim() ?? '';
+    if (v.isEmpty) return 'Email is required';
+    if (v.length > 100) return 'Email must be at most 100 characters';
+    if (!_emailRegex.hasMatch(v)) return 'Please enter a valid email address';
+    return null;
+  }
+
+  static String? newPassword(String? value) {
+    final v = value ?? '';
+    if (v.length < 8) return 'Password must be at least 8 characters';
+    if (v.length > 64) return 'Password must be at most 64 characters';
+    if (!RegExp(r'[A-Z]').hasMatch(v)) {
+      return 'Password must contain at least one uppercase letter';
+    }
+    if (!RegExp(r'[a-z]').hasMatch(v)) {
+      return 'Password must contain at least one lowercase letter';
+    }
+    if (!RegExp(r'[0-9]').hasMatch(v)) {
+      return 'Password must contain at least one digit';
+    }
+    if (!RegExp(r'[^A-Za-z0-9]').hasMatch(v)) {
+      return 'Password must contain at least one special character';
+    }
+    return null;
+  }
+
+  static String? loginPassword(String? value) {
+    final v = value ?? '';
+    if (v.isEmpty) return 'Password is required';
+    if (v.length > 64) return 'Password must be at most 64 characters';
+    return null;
+  }
+
+  static String? otp(String? value) {
+    final v = value?.trim() ?? '';
+    if (!_otpRegex.hasMatch(v)) {
+      return 'Enter the 6-digit verification code';
+    }
+    return null;
   }
 }

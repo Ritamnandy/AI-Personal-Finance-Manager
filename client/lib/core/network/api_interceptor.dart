@@ -21,10 +21,11 @@ class ApiAuthInterceptor extends Interceptor {
   static const _publicAuthPaths = <String>{
     ApiEndpoints.login,
     ApiEndpoints.register,
+    ApiEndpoints.verifyEmail,
+    ApiEndpoints.resendOtp,
     ApiEndpoints.googleAuth,
     ApiEndpoints.refresh,
     ApiEndpoints.forgotPassword,
-    ApiEndpoints.verifyOtp,
     ApiEndpoints.resetPassword,
   };
 

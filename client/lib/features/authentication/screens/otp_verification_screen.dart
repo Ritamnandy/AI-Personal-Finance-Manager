@@ -30,11 +30,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     final auth = context.read<AuthProvider>();
     final email = widget.email ?? auth.pendingResetEmail ?? '';
     final otp = _otpController.text.trim();
-    final ok = await auth.verifyOtp(email: email, otp: otp);
-    if (!mounted) return;
-    if (ok) {
-      context.push('/reset-password', extra: {'email': email, 'otp': otp});
-    }
+    auth.clearError();
+    context.push('/reset-password', extra: {'email': email, 'otp': otp});
   }
 
   @override
@@ -81,12 +78,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                     hintText: '000000',
                     counterText: '',
                   ),
-                  validator: (v) {
-                    if (v == null || v.trim().length < 4) {
-                      return 'Enter the verification code';
-                    }
-                    return null;
-                  },
+                  validator: AuthValidators.otp,
                 ),
                 const SizedBox(height: 24),
                 TactileButton(
