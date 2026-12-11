@@ -81,6 +81,10 @@ class FakeAuthRepository implements AuthRepository {
   }) async => currentUser.copyWith(name: name, currency: currency);
 
   @override
+  Future<UserModel> uploadProfileImage(String filePath) async =>
+      currentUser.copyWith(avatarUrl: 'https://cdn.flowza.ai/avatar.jpg');
+
+  @override
   Future<void> deleteAccount() async {}
 }
 

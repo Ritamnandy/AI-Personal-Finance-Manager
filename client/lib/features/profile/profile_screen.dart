@@ -26,11 +26,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final picker = ImagePicker();
     final file = await picker.pickImage(
       source: ImageSource.gallery,
-      maxWidth: 512,
-      imageQuality: 80,
+      maxWidth: 1024,
+      imageQuality: 85,
     );
-    if (file != null && mounted) {
-      setState(() => _localAvatarPath = file.path);
+    if (file == null || !mounted) return;
+
+    final fileBytes = await file.length();
+    if (!mounted) return;
+    if (fileBytes > 5 * 1024 * 1024) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Profile image must be 5 MB or smaller.'),
+        ),
+      );
+      return;
+    }
+
+    setState(() => _localAvatarPath = file.path);
+    final profile = context.read<ProfileProvider>();
+    final updated = await profile.uploadProfileImage(file.path);
+    if (!mounted) return;
+
+    if (updated != null) {
+      context.read<AuthProvider>().updateLocalUser(updated);
+      setState(() => _localAvatarPath = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Profile picture updated.')),
+      );
+    } else {
+      setState(() => _localAvatarPath = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            profile.error ?? 'Failed to upload profile picture.',
+          ),
+        ),
+      );
     }
   }
 
@@ -71,8 +102,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
+    final profile = context.watch<ProfileProvider>();
     final theme = context.watch<ThemeProvider>();
     final user = auth.user;
+    final ImageProvider? avatarProvider = _localAvatarPath != null
+        ? FileImage(File(_localAvatarPath!))
+        : (user?.avatarUrl != null && user!.avatarUrl!.isNotEmpty
+              ? NetworkImage(user.avatarUrl!)
+              : null);
 
     return Scaffold(
       appBar: AppBar(
@@ -102,10 +139,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           backgroundColor: AppColors.primary.withValues(
                             alpha: 0.14,
                           ),
-                          backgroundImage: _localAvatarPath != null
-                              ? FileImage(File(_localAvatarPath!))
-                              : null,
-                          child: _localAvatarPath == null
+                          backgroundImage: avatarProvider,
+                          child: avatarProvider == null
                               ? Text(
                                   user?.initials ?? 'U',
                                   style: Theme.of(context).textTheme.titleLarge
@@ -113,6 +148,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 )
                               : null,
                         ),
+                        if (profile.isSaving)
+                          Positioned.fill(
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.35),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Center(
+                                child: SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                         Positioned(
                           right: 0,
                           bottom: 0,

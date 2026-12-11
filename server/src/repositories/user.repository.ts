@@ -20,6 +20,27 @@ const publicUserSelect = {
 class UserRepository implements IUserProfileRepository
 {
 
+    async deleteUser ( userId: string ): Promise<{ avatarPublicId: string | null } | null>
+    {
+        try
+        {
+            return await prisma.$transaction( async ( tx ) =>
+            {
+                const user = await tx.user.findUnique( {
+                    where: { id: userId },
+                    select: { avatarPublicId: true },
+                } );
+                if ( !user ) return null;
+
+                await tx.user.delete( { where: { id: userId } } );
+                return user;
+            } );
+        } catch ( error )
+        {
+            handlePrismaError( error, "deleteUser" );
+        }
+    }
+
 
     async getProfile ( userId: string ): Promise<PublicUser | null>
     {

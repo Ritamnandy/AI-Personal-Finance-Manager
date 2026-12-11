@@ -39,5 +39,7 @@ abstract interface class AuthRepository {
     String? avatarUrl,
   });
 
+  Future<UserModel> uploadProfileImage(String filePath);
+
   Future<void> deleteAccount();
 }

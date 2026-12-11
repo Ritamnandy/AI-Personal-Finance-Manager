@@ -87,6 +87,10 @@ class AuthRepositoryImpl implements AuthRepository {
   );
 
   @override
+  Future<UserModel> uploadProfileImage(String filePath) =>
+      userRemote.uploadProfileImage(filePath);
+
+  @override
   Future<void> deleteAccount() async {
     await userRemote.deleteAccount();
     await tokenManager.clearTokens();

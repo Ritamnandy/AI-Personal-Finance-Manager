@@ -39,6 +39,22 @@ class ProfileProvider extends ChangeNotifier {
     }
   }
 
+  Future<UserModel?> uploadProfileImage(String filePath) async {
+    _isSaving = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      return await _repository.uploadProfileImage(filePath);
+    } on ApiException catch (e) {
+      _error = e.message;
+      return null;
+    } finally {
+      _isSaving = false;
+      notifyListeners();
+    }
+  }
+
   Future<bool> deleteAccount() async {
     _isSaving = true;
     _error = null;

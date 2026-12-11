@@ -7,6 +7,7 @@ export type PublicUser = Pick<UserModel, "id" | "fullName" | "email" | "avatar" 
 export interface IUserProfileRepository
 {
     getProfile: ( userId: string ) => Promise<PublicUser | null>;
+    deleteUser: ( userId: string ) => Promise<{ avatarPublicId: string | null } | null>;
     updateProfile: ( userId: string, input: UpdateProfileInput ) => Promise<PublicUser | null>;
     updateProfileImage (
         userId: string,

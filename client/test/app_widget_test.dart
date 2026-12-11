@@ -73,6 +73,8 @@ class _TestAuthRepo implements AuthRepository {
     String? avatarUrl,
   }) => getCurrentUser();
   @override
+  Future<UserModel> uploadProfileImage(String filePath) => getCurrentUser();
+  @override
   Future<void> deleteAccount() async {}
 }
 
