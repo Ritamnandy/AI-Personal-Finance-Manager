@@ -36,6 +36,10 @@ app.use( metricsMiddleware )
 
 app.use( express.static( "public" ) )
 
+morgan.token(
+    "url",
+    ( req ) => process.env.NODE_ENV === "production" ? req.originalUrl : req.path,
+);
 app.use( morgan( "combined", {
     stream: {
         write: ( message: string ) => logger.info( message.trim() )
