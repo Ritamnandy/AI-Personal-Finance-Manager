@@ -5,6 +5,7 @@ import { aiRouteLimiter } from "../middlewares/ratelimit.middlewares.js";
 import { validate } from "../middlewares/validate.middlewares.js";
 import {
     chatController,
+    chatStreamController,
     conversationsController,
     conversationMessagesController,
     deleteConversationController,
@@ -32,6 +33,7 @@ const pageSchema = z
 const router = Router();
 
 router.use(verifyJwt, aiRouteLimiter);
+router.post("/chat/stream", validate(bodySchema), chatStreamController);
 router.post(
     "/chat",
     validate(bodySchema),

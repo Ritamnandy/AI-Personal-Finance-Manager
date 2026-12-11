@@ -3,6 +3,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/apiError.js";
 import { ApiResponse } from "../utils/apiResponse.js";
 import { aiService } from "./ai.service.js";
+import { invalidateResponseCacheForUser } from "../middlewares/response-cache.middlewares.js";
 
 const handler = asyncHandler(async (req: Request, res: Response) => {
     const userId = req.user?.id;
@@ -17,6 +18,72 @@ const handler = asyncHandler(async (req: Request, res: Response) => {
         .json(ApiResponse.ok("AI response generated successfully", result));
 });
 export { handler as chatController };
+
+const streamHandler = asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.user?.id;
+    if (!userId) throw ApiError.unauthorized("Unauthorized request");
+
+    const abortController = new AbortController();
+    const onClose = () => {
+        if (!res.writableEnded) {
+            abortController.abort(new Error("AI stream client disconnected"));
+        }
+    };
+    res.on("close", onClose);
+    res.status(200).set({
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+        Connection: "keep-alive",
+        "X-Accel-Buffering": "no",
+    });
+    res.flushHeaders();
+
+    const sendEvent = (event: string, data: unknown) => {
+        if (res.destroyed || res.writableEnded) return;
+        res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+        (res as Response & { flush?: () => void }).flush?.();
+    };
+
+    try {
+        const result = await aiService.chat(
+            userId,
+            req.body.message,
+            req.body.conversationId,
+            {
+                signal: abortController.signal,
+                onToolProgress: (message) => sendEvent("status", { message }),
+            },
+        );
+        await invalidateResponseCacheForUser(
+            userId,
+            "ai-conversations",
+            "transactions",
+            "budgets",
+            "analytics",
+            "reports",
+        );
+        sendEvent(
+            "complete",
+            ApiResponse.ok("AI response generated successfully", result),
+        );
+    } catch (error) {
+        if (!res.destroyed && !res.writableEnded) {
+            const operationalError =
+                error instanceof ApiError && error.isOperational;
+            sendEvent("error", {
+                statusCode: error instanceof ApiError ? error.statusCode : 500,
+                message: operationalError
+                    ? error.message
+                    : "Something went wrong. Please try again.",
+            });
+        }
+    } finally {
+        res.off("close", onClose);
+        if (!res.destroyed && !res.writableEnded) res.end();
+    }
+});
+
+export { streamHandler as chatStreamController };
 
 export const conversationsController = asyncHandler(
     async (req: Request, res: Response) => {

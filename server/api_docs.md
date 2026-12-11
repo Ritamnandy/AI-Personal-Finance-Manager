@@ -201,6 +201,7 @@ All endpoints require bearer auth and have a 10/minute user/IP limit.
 | Method/path | Description and payload |
 |---|---|
 | `POST /ai/chat` | `{ "message":"Summarize my spending", "conversationId":"<optional UUID>" }`; message is trimmed, 1–4000 chars; unknown fields rejected. |
+| `POST /ai/chat/stream` | Same authenticated request body and validation as `/ai/chat`; responds as SSE with `status` events while tools run, then a `complete` event with the normal API response. Errors after streaming starts arrive as an `error` event. |
 | `GET /ai/conversations` | Pagination: `page` default 1, `limit` default 30, range 1–100. |
 | `GET /ai/conversations/{id}/messages` | UUID path id; same page/limit query. |
 | `DELETE /ai/conversations/{id}` | Delete conversation by UUID. |

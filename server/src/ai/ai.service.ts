@@ -24,9 +24,15 @@ import { withTrace } from "../observability/tracing.js";
 import { logger } from "../observability/logger.js";
 import { captureError } from "../observability/error-tracking.js";
 import { ApiError } from "../utils/apiError.js";
+import { toolProgressMessage } from "./graph/tool-progress.js";
 
 const MODEL_DEADLINE_MS = 25_000;
 const CONFIRMATION_TTL_MS = 10 * 60_000;
+
+type ChatOptions = {
+    onToolProgress?: (message: string) => void;
+    signal?: AbortSignal;
+};
 
 function contentText(message: BaseMessage | undefined) {
     if (!message) return "I could not produce a response. Please try again.";
@@ -115,7 +121,12 @@ export class AiService {
         };
     }
 
-    async chat(userId: string, message: string, conversationId?: string) {
+    async chat(
+        userId: string,
+        message: string,
+        conversationId?: string,
+        options: ChatOptions = {},
+    ) {
         const started = process.hrtime.bigint();
         return withTrace(conversationId ?? randomUUID(), async () => {
             try {
@@ -232,17 +243,59 @@ export class AiService {
                         ? new HumanMessage(redactConfirmCodes(row.content))
                         : new AIMessage(redactConfirmCodes(row.content)),
                 );
-                const result = await graph.invoke(
-                    {
-                        messages: [...history, new HumanMessage(message)],
-                        userId,
-                        conversationId: context.id,
-                    },
-                    {
+                const graphInput = {
+                    messages: [...history, new HumanMessage(message)],
+                    userId,
+                    conversationId: context.id,
+                };
+                const graphSignal = options.signal
+                    ? AbortSignal.any([
+                          options.signal,
+                          AbortSignal.timeout(MODEL_DEADLINE_MS),
+                      ])
+                    : AbortSignal.timeout(MODEL_DEADLINE_MS);
+                let result: Awaited<ReturnType<typeof graph.invoke>>;
+
+                if (options.onToolProgress) {
+                    const stream = await graph.stream(graphInput, {
                         recursionLimit: 12,
-                        signal: AbortSignal.timeout(MODEL_DEADLINE_MS),
-                    },
-                );
+                        signal: graphSignal,
+                        streamMode: ["tools", "values"],
+                    });
+                    let streamedResult:
+                        Awaited<ReturnType<typeof graph.invoke>> | undefined;
+
+                    for await (const [mode, chunk] of stream) {
+                        if (mode === "tools") {
+                            const toolEvent = chunk as {
+                                event?: string;
+                                name?: string;
+                            };
+                            if (
+                                toolEvent.event === "on_tool_start" &&
+                                toolEvent.name
+                            ) {
+                                options.onToolProgress(
+                                    toolProgressMessage(toolEvent.name),
+                                );
+                            }
+                        } else if (mode === "values") {
+                            streamedResult = chunk as Awaited<
+                                ReturnType<typeof graph.invoke>
+                            >;
+                        }
+                    }
+
+                    if (!streamedResult) {
+                        throw new Error("AI graph returned no final state");
+                    }
+                    result = streamedResult;
+                } else {
+                    result = await graph.invoke(graphInput, {
+                        recursionLimit: 12,
+                        signal: graphSignal,
+                    });
+                }
                 let response = contentText(result.messages.at(-1));
                 if (pending.length === 1) {
                     const proposed = pending[0]!;

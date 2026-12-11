@@ -6,6 +6,12 @@ const CACHE_TTL_SECONDS = 3 * 60;
 const cacheKey = ( userId: string, tag: string, url: string ) =>
     `api-cache:${ userId }:${ tag }:${ encodeURIComponent( url ) }`;
 
+export async function invalidateResponseCacheForUser ( userId: string, ...tags: string[] )
+{
+    try { for ( const tag of tags ) await cacheRepository.deleteByPattern?.( "api-cache:" + userId + ":" + tag + ":*" ); }
+    catch ( error ) { logger.warn( { error }, "Redis cache invalidation failed" ); }
+}
+
 export function cacheResponse ( tag: string )
 {
     return async ( req: Request, res: Response, next: NextFunction ) =>
