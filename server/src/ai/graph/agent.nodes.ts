@@ -31,10 +31,10 @@ export const createAgentComponents = (
         ...reportTools(userId),
     ];
     const model = new ChatOpenAI({
-        apiKey: env.GROQ_API_KEY,
-        model: "openai/gpt-oss-20b",
+        apiKey: env.AI_API_KEY,
+        model: env.AI_MODEL,
         configuration: {
-            baseURL: "https://api.groq.com/openai/v1",
+            baseURL: env.AI_BASE_URL,
         },
         temperature: 0.7,
     }).bindTools(tools);

@@ -11,7 +11,12 @@ class AiRepositoryImpl implements AiRepository {
   Future<AiChatReply> sendMessage({
     required String message,
     String? conversationId,
-  }) => remote.sendMessage(message: message, conversationId: conversationId);
+    void Function(String status)? onProgress,
+  }) => remote.sendMessage(
+    message: message,
+    conversationId: conversationId,
+    onProgress: onProgress,
+  );
 
   @override
   Future<List<AiConversationModel>> getConversations() =>

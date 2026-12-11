@@ -4,6 +4,7 @@ import pg from "pg";
 import { ApiError } from "../utils/apiError.js";
 import { logger } from "../utils/logger.js";
 import { captureError } from "../observability/error-tracking.js";
+import { errorDetails } from "../observability/error-details.js";
 
 const { DatabaseError } = pg;
 
@@ -178,11 +179,19 @@ const errorHandler = (
 
     if ( error.statusCode >= 500 )
     {
+        if ( !isProduction ) res.locals.errorLogged = true;
         captureError(err, { operation: `${req.method} ${req.path}`, ...(req.requestId ? { requestId: req.requestId } : {}) });
-        logger.error({ requestId: req.requestId, method: req.method, path: req.path, statusCode: error.statusCode, errorName: err instanceof Error ? err.name : "UnknownError" }, "Request failed");
+        if ( isProduction )
+        {
+            logger.error({ requestId: req.requestId, method: req.method, path: req.path, statusCode: error.statusCode, errorName: err instanceof Error ? err.name : "UnknownError" }, "Request failed");
+        }
     } else if ( !isProduction )
     {
-        logger.warn( `[${ req.method } ${ req.originalUrl }] ${ error.message }` );
+        res.locals.errorLogged = true;
+        logger.warn(
+            { requestId: req.requestId, method: req.method, path: req.path, statusCode: error.statusCode, ...errorDetails(error) },
+            "Request rejected",
+        );
     }
 
     const responseError =

@@ -74,7 +74,9 @@ const envSchema = z.object( {
         .string()
         .regex( /^\d+[smhd]$/, "Invalid refresh token expiration format" )
         .default( "60d" ),
-    GROQ_API_KEY: z.string().min( 1, "GROQ_API_KEY is required" ),
+    AI_API_KEY: z.string().min( 1, "AI_API_KEY is required" ),
+    AI_MODEL: z.string().min( 1, "AI_MODEL is required" ),
+    AI_BASE_URL: z.string().min( 1, "AI_BASE_URL is required" ),
     OTP_HMAC_SECRET: z.string()
         .min( 32, "OTP_HMAC_SECRET must be at least 32 characters" ),
     // Redis

@@ -42,9 +42,9 @@ class _TransactionFormSheetState extends State<TransactionFormSheet> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _amountController;
   late final TextEditingController _descController;
-  late final TextEditingController _accountController;
 
   late TransactionType _type;
+  String? _accountId;
   late String _categoryName;
   late String _categoryId;
   late DateTime _date;
@@ -69,9 +69,7 @@ class _TransactionFormSheetState extends State<TransactionFormSheet> {
       text: e != null ? e.amount.toStringAsFixed(2) : '',
     );
     _descController = TextEditingController(text: e?.description ?? '');
-    _accountController = TextEditingController(
-      text: e?.account ?? 'Main Wallet',
-    );
+    _accountId = e?.accountId;
     _categoryName =
         e?.categoryName ??
         (_type == TransactionType.income ? 'Salary' : 'Food & Dining');
@@ -83,6 +81,15 @@ class _TransactionFormSheetState extends State<TransactionFormSheet> {
       if (catProvider.categories.isEmpty && !catProvider.isLoading) {
         catProvider.loadCategories();
       }
+      final txProvider = context.read<TransactionProvider>();
+      txProvider.loadAccounts().then((_) {
+        if (!mounted) return;
+        setState(
+          () => _accountId ??= txProvider.accounts.isNotEmpty
+              ? txProvider.accounts.first.id
+              : null,
+        );
+      });
     });
   }
 
@@ -90,7 +97,6 @@ class _TransactionFormSheetState extends State<TransactionFormSheet> {
   void dispose() {
     _amountController.dispose();
     _descController.dispose();
-    _accountController.dispose();
     super.dispose();
   }
 
@@ -118,9 +124,7 @@ class _TransactionFormSheetState extends State<TransactionFormSheet> {
       categoryName: _categoryName,
       description: _descController.text.trim(),
       date: _date,
-      account: _accountController.text.trim().isEmpty
-          ? 'Main Wallet'
-          : _accountController.text.trim(),
+      accountId: _accountId,
     );
 
     final ok = widget.existing != null
@@ -239,6 +243,12 @@ class _TransactionFormSheetState extends State<TransactionFormSheet> {
                     _categoryId = matched.isNotEmpty ? matched.first.id : value;
                   });
                 },
+                validator: (_) =>
+                    RegExp(
+                      r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+                    ).hasMatch(_categoryId)
+                    ? null
+                    : 'Select a category from your account categories',
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -255,12 +265,27 @@ class _TransactionFormSheetState extends State<TransactionFormSheet> {
               Row(
                 children: [
                   Expanded(
-                    child: TextFormField(
-                      controller: _accountController,
+                    child: DropdownButtonFormField<String>(
+                      initialValue:
+                          txProvider.accounts.any((a) => a.id == _accountId)
+                          ? _accountId
+                          : null,
                       decoration: const InputDecoration(
                         labelText: 'Account',
                         prefixIcon: Icon(Icons.account_balance_wallet_outlined),
                       ),
+                      items: txProvider.accounts
+                          .map(
+                            (account) => DropdownMenuItem(
+                              value: account.id,
+                              child: Text(account.name),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (value) => setState(() => _accountId = value),
+                      validator: (value) => value == null
+                          ? 'Create or select an account first'
+                          : null,
                     ),
                   ),
                   const SizedBox(width: 12),

@@ -5,6 +5,7 @@ import '../../data/models/category_model.dart';
 import '../../data/models/transaction_model.dart';
 
 abstract interface class TransactionRepository {
+  Future<List<AccountOption>> getAccounts();
   Future<PaginatedResponse<TransactionModel>> getTransactions(
     TransactionFilterParams params, {
     CancelToken? cancelToken,

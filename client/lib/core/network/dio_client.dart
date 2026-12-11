@@ -1,7 +1,9 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import '../constants/app_constants.dart';
 import 'api_exceptions.dart';
+import 'api_error_logger.dart';
 import 'api_interceptor.dart';
 import 'token_manager.dart';
 
@@ -41,21 +43,15 @@ class DioClient {
       ),
     );
 
-    if (enableLogging) {
-      dio.interceptors.add(
-        LogInterceptor(
-          requestBody: true,
-          responseBody: true,
-          requestHeader: false,
-          responseHeader: false,
-        ),
-      );
-    }
+    // Avoid logging successful payloads: they can contain financial or
+    // personally identifying data. Failures are logged in _execute instead.
+    _logErrors = enableLogging && !kReleaseMode;
   }
 
   late final Dio dio;
   late final Dio _refreshDio;
   final TokenManager tokenManager;
+  late final bool _logErrors;
 
   Future<Response<dynamic>> get(
     String path, {
@@ -67,6 +63,8 @@ class DioClient {
       queryParameters: queryParameters,
       cancelToken: cancelToken,
     ),
+    method: 'GET',
+    path: path,
   );
 
   Future<Response<dynamic>> post(
@@ -81,7 +79,51 @@ class DioClient {
       queryParameters: queryParameters,
       cancelToken: cancelToken,
     ),
+    method: 'POST',
+    path: path,
   );
+
+  Future<Response<ResponseBody>> postStream(
+    String path, {
+    Object? data,
+    CancelToken? cancelToken,
+  }) async {
+    try {
+      return await dio.post<ResponseBody>(
+        path,
+        data: data,
+        cancelToken: cancelToken,
+        options: Options(
+          responseType: ResponseType.stream,
+          headers: const {'Accept': 'text/event-stream'},
+        ),
+      );
+    } on DioException catch (e, stackTrace) {
+      final mapped = ApiExceptionMapper.fromDio(e);
+      if (_logErrors) {
+        ApiErrorLogger.log(
+          mapped,
+          method: e.requestOptions.method,
+          path: e.requestOptions.uri.path,
+          statusCode: e.response?.statusCode,
+          stackTrace: stackTrace,
+        );
+      }
+      throw mapped;
+    } on ApiException {
+      rethrow;
+    } catch (error, stackTrace) {
+      if (_logErrors) {
+        ApiErrorLogger.log(
+          error,
+          method: 'POST',
+          path: path,
+          stackTrace: stackTrace,
+        );
+      }
+      throw const ParseException();
+    }
+  }
 
   Future<Response<dynamic>> patch(
     String path, {
@@ -95,6 +137,8 @@ class DioClient {
       queryParameters: queryParameters,
       cancelToken: cancelToken,
     ),
+    method: 'PATCH',
+    path: path,
   );
 
   Future<Response<dynamic>> put(
@@ -109,6 +153,8 @@ class DioClient {
       queryParameters: queryParameters,
       cancelToken: cancelToken,
     ),
+    method: 'PUT',
+    path: path,
   );
 
   Future<Response<dynamic>> delete(
@@ -123,18 +169,40 @@ class DioClient {
       queryParameters: queryParameters,
       cancelToken: cancelToken,
     ),
+    method: 'DELETE',
+    path: path,
   );
 
   Future<Response<dynamic>> _execute(
-    Future<Response<dynamic>> Function() call,
-  ) async {
+    Future<Response<dynamic>> Function() call, {
+    required String method,
+    required String path,
+  }) async {
     try {
       return await call();
-    } on DioException catch (e) {
-      throw ApiExceptionMapper.fromDio(e);
+    } on DioException catch (e, stackTrace) {
+      final mapped = ApiExceptionMapper.fromDio(e);
+      if (_logErrors) {
+        ApiErrorLogger.log(
+          mapped,
+          method: e.requestOptions.method,
+          path: e.requestOptions.uri.path,
+          statusCode: e.response?.statusCode,
+          stackTrace: stackTrace,
+        );
+      }
+      throw mapped;
     } on ApiException {
       rethrow;
-    } catch (_) {
+    } catch (error, stackTrace) {
+      if (_logErrors) {
+        ApiErrorLogger.log(
+          error,
+          method: method,
+          path: path,
+          stackTrace: stackTrace,
+        );
+      }
       throw const ParseException();
     }
   }

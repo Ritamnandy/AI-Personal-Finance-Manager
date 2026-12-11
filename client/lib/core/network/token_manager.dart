@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import '../constants/api_endpoints.dart';
 import '../storage/secure_storage.dart';
+import 'api_error_logger.dart';
 import 'api_exceptions.dart';
 
 /// Parsed access + refresh token pair from backend authentication responses.
@@ -100,6 +101,12 @@ class TokenManager {
       return pair.accessToken;
     } on DioException catch (e) {
       final mapped = ApiExceptionMapper.fromDio(e);
+      ApiErrorLogger.log(
+        mapped,
+        method: 'POST',
+        path: ApiEndpoints.refresh,
+        statusCode: e.response?.statusCode,
+      );
       if (mapped is UnauthorizedException ||
           mapped is ForbiddenException ||
           mapped is BadRequestException) {
@@ -110,7 +117,13 @@ class TokenManager {
       // Network/timeout failure: do not clear tokens, propagate error.
       completer.completeError(mapped);
       rethrow;
-    } catch (e) {
+    } catch (e, stackTrace) {
+      ApiErrorLogger.log(
+        e,
+        method: 'POST',
+        path: ApiEndpoints.refresh,
+        stackTrace: stackTrace,
+      );
       await _expireSession();
       completer.complete(null);
       return null;

@@ -4,6 +4,7 @@ abstract interface class AiRepository {
   Future<AiChatReply> sendMessage({
     required String message,
     String? conversationId,
+    void Function(String status)? onProgress,
   });
 
   Future<List<AiConversationModel>> getConversations();

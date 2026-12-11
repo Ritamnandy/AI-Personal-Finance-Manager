@@ -10,8 +10,12 @@ class BudgetRemoteDataSource {
 
   Future<BudgetOverviewModel> getBudgets({int? month, int? year}) async {
     final res = await _client.get(
-      ApiEndpoints.budgets,
-      queryParameters: {'month': ?month, 'year': ?year},
+      ApiEndpoints.budgetsSummary,
+      queryParameters: {
+        'month': month != null && year != null
+            ? '$year-${month.toString().padLeft(2, '0')}'
+            : null,
+      },
     );
     return ApiResponse.parse(res.data, BudgetOverviewModel.fromJson).data;
   }

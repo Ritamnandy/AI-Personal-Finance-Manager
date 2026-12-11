@@ -4,6 +4,10 @@ import { ApiError } from "../utils/apiError.js";
 import { ApiResponse } from "../utils/apiResponse.js";
 import { aiService } from "./ai.service.js";
 import { invalidateResponseCacheForUser } from "../middlewares/response-cache.middlewares.js";
+import { logger } from "../utils/logger.js";
+import { errorDetails } from "../observability/error-details.js";
+
+const isProduction = process.env.NODE_ENV === "production";
 
 const handler = asyncHandler(async (req: Request, res: Response) => {
     const userId = req.user?.id;
@@ -67,11 +71,26 @@ const streamHandler = asyncHandler(async (req: Request, res: Response) => {
             ApiResponse.ok("AI response generated successfully", result),
         );
     } catch (error) {
+        const statusCode = error instanceof ApiError ? error.statusCode : 500;
+        const details = {
+            requestId: req.requestId,
+            method: req.method,
+            path: req.path,
+            statusCode,
+            ...errorDetails(error, !isProduction && statusCode >= 500),
+        };
+        if (!isProduction) {
+            if (statusCode >= 500) {
+                logger.error(details, "AI stream request failed");
+            } else {
+                logger.warn(details, "AI stream request rejected");
+            }
+        }
         if (!res.destroyed && !res.writableEnded) {
             const operationalError =
                 error instanceof ApiError && error.isOperational;
             sendEvent("error", {
-                statusCode: error instanceof ApiError ? error.statusCode : 500,
+                statusCode,
                 message: operationalError
                     ? error.message
                     : "Something went wrong. Please try again.",

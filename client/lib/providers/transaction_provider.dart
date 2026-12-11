@@ -13,6 +13,7 @@ class TransactionProvider extends ChangeNotifier {
   final Future<void> Function()? onMutated;
 
   final List<TransactionModel> _items = [];
+  List<AccountOption> _accounts = const [];
   TransactionType? _typeFilter;
   String? _categoryIdFilter;
   String _searchQuery = '';
@@ -26,7 +27,33 @@ class TransactionProvider extends ChangeNotifier {
   String? _error;
   CancelToken? _activeCancelToken;
 
-  List<TransactionModel> get items => List.unmodifiable(_items);
+  Future<void> loadAccounts() async {
+    try {
+      _accounts = await _repository.getAccounts();
+      notifyListeners();
+    } on ApiException catch (e) {
+      _error = e.message;
+      notifyListeners();
+    } catch (_) {
+      _error = 'Unable to load accounts.';
+      notifyListeners();
+    }
+  }
+
+  List<TransactionModel> get items {
+    final query = _searchQuery.trim().toLowerCase();
+    if (query.isEmpty) return List.unmodifiable(_items);
+    return List.unmodifiable(
+      _items.where(
+        (item) =>
+            item.description.toLowerCase().contains(query) ||
+            item.categoryName.toLowerCase().contains(query) ||
+            item.account.toLowerCase().contains(query),
+      ),
+    );
+  }
+
+  List<AccountOption> get accounts => List.unmodifiable(_accounts);
   TransactionType? get typeFilter => _typeFilter;
   String? get categoryIdFilter => _categoryIdFilter;
   String get searchQuery => _searchQuery;

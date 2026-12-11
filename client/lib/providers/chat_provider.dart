@@ -14,6 +14,7 @@ class ChatProvider extends ChangeNotifier {
   List<AiConversationModel> _conversations = [];
   String? _activeConversationId;
   bool _isSending = false;
+  String? _toolStatus;
   bool _isLoadingHistory = false;
   String? _error;
 
@@ -22,6 +23,7 @@ class ChatProvider extends ChangeNotifier {
       List.unmodifiable(_conversations);
   String? get activeConversationId => _activeConversationId;
   bool get isSending => _isSending;
+  String? get toolStatus => _toolStatus;
   bool get isLoadingHistory => _isLoadingHistory;
   String? get error => _error;
 
@@ -41,6 +43,7 @@ class ChatProvider extends ChangeNotifier {
 
   Future<void> openConversation(String conversationId) async {
     _activeConversationId = conversationId;
+    _toolStatus = null;
     _isLoadingHistory = true;
     _error = null;
     notifyListeners();
@@ -60,6 +63,7 @@ class ChatProvider extends ChangeNotifier {
   void startNewConversation() {
     _activeConversationId = null;
     _messages.clear();
+    _toolStatus = null;
     _error = null;
     notifyListeners();
   }
@@ -78,6 +82,7 @@ class ChatProvider extends ChangeNotifier {
 
     _messages.add(userMessage);
     _isSending = true;
+    _toolStatus = null;
     _error = null;
     notifyListeners();
 
@@ -85,6 +90,10 @@ class ChatProvider extends ChangeNotifier {
       final reply = await _repository.sendMessage(
         message: trimmed,
         conversationId: _activeConversationId,
+        onProgress: (status) {
+          _toolStatus = status;
+          notifyListeners();
+        },
       );
       if (reply.conversationId.isNotEmpty) {
         _activeConversationId = reply.conversationId;
@@ -121,6 +130,7 @@ class ChatProvider extends ChangeNotifier {
       );
     } finally {
       _isSending = false;
+      _toolStatus = null;
       notifyListeners();
     }
   }

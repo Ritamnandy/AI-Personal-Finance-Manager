@@ -56,12 +56,10 @@ class BudgetModel {
         ? (categoryObj['name'] ?? 'General').toString()
         : (json['categoryName'] ?? json['category'] ?? 'General').toString();
     final categoryId = categoryObj is Map<String, dynamic>
-        ? (categoryObj['id'] ?? '').toString()
-        : (json['categoryId'] ?? categoryName).toString();
+        ? (json['categoryId'] ?? categoryObj['id'] ?? '').toString()
+        : (json['categoryId'] ?? '').toString();
 
-    final limit = _toDouble(
-      json['limitAmount'] ?? json['limit'] ?? json['amount'],
-    );
+    final limit = _toDouble(json['limitAmount'] ?? json['amount']);
     final spent = _toDouble(json['spentAmount'] ?? json['spent']);
     final remaining =
         json.containsKey('remainingAmount') || json.containsKey('remaining')
@@ -75,19 +73,37 @@ class BudgetModel {
       limitAmount: limit,
       spentAmount: spent,
       remainingAmount: remaining,
-      month: (json['month'] as num?)?.toInt() ?? DateTime.now().month,
-      year: (json['year'] as num?)?.toInt() ?? DateTime.now().year,
-      status: BudgetStatus.fromString(json['status']?.toString(), spent, limit),
+      month: _datePart(json['startDate'], DateTime.now().month),
+      year: _yearPart(json['startDate'], DateTime.now().year),
+      status: BudgetStatus.fromString(
+        json['status']?.toString() ??
+            (_toDouble(json['percentUsed']) >= 100
+                ? 'EXCEEDED'
+                : _toDouble(json['percentUsed']) >=
+                      _toDouble(json['alertThreshold'] ?? 80)
+                ? 'WARNING'
+                : 'ON_TRACK'),
+        spent,
+        limit,
+      ),
     );
   }
 
-  Map<String, dynamic> toPayload() => {
-    'categoryId': categoryId,
-    'category': categoryName,
-    'limitAmount': limitAmount,
-    'month': month,
-    'year': year,
-  };
+  Map<String, dynamic> toPayload() {
+    final startDate = DateTime.utc(year, month, 1);
+    final endDate = DateTime.utc(year, month + 1, 0);
+    final isUuid = RegExp(
+      r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+    ).hasMatch(categoryId);
+    return {
+      'categoryId': isUuid ? categoryId : null,
+      'amount': limitAmount.toStringAsFixed(2),
+      'period': 'MONTHLY',
+      'startDate': _dateString(startDate),
+      'endDate': _dateString(endDate),
+      'alertThreshold': 80,
+    };
+  }
 }
 
 class BudgetOverviewModel {
@@ -149,3 +165,14 @@ double _toDouble(dynamic value) {
   if (value is String) return double.tryParse(value) ?? 0.0;
   return 0.0;
 }
+
+int _datePart(dynamic value, int fallback) => value == null
+    ? fallback
+    : (DateTime.tryParse(value.toString())?.month ?? fallback);
+
+int _yearPart(dynamic value, int fallback) => value == null
+    ? fallback
+    : (DateTime.tryParse(value.toString())?.year ?? fallback);
+
+String _dateString(DateTime value) =>
+    '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';

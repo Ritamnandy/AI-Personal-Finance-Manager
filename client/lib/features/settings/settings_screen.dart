@@ -91,6 +91,8 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
+            const _FaqSection(),
+            const SizedBox(height: 16),
             SkeuoCard(
               child: ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -119,6 +121,88 @@ class SettingsScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _FaqItem {
+  const _FaqItem({required this.question, required this.answer});
+
+  final String question;
+  final String answer;
+}
+
+class _FaqSection extends StatelessWidget {
+  const _FaqSection();
+
+  static const List<_FaqItem> _items = [
+    _FaqItem(
+      question: 'How does the FinPilot AI Assistant work?',
+      answer:
+          'You can ask the AI Assistant to summarize your spending, analyze category trends, check budget progress, or log transactions. Any financial change proposed by the assistant requires your confirmation.',
+    ),
+    _FaqItem(
+      question: 'How do budget alerts work?',
+      answer:
+          'Each budget has an alert threshold (80% by default). As your expenses approach or exceed that threshold, Flowza highlights the budget status so you can adjust spending early.',
+    ),
+    _FaqItem(
+      question: 'How is my account and session data secured?',
+      answer:
+          'Access and refresh tokens are stored in encrypted device storage and automatically refreshed when needed. Passwords are never stored on the device.',
+    ),
+    _FaqItem(
+      question: 'How do I update my profile picture or name?',
+      answer:
+          'Go to the Profile tab, tap your avatar to upload a JPEG, PNG, WebP, or AVIF image (up to 5 MB), or tap the edit icon next to your name.',
+    ),
+    _FaqItem(
+      question: 'What happens if I permanently delete my account?',
+      answer:
+          'Deleting your account permanently removes your profile, transactions, budgets, categories, and AI conversation history from our servers. This action cannot be undone.',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return SkeuoCard(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.help_outline_rounded, size: 20),
+              const SizedBox(width: 8),
+              Text('Frequently Asked Questions', style: textTheme.titleMedium),
+            ],
+          ),
+          const SizedBox(height: 8),
+          for (var i = 0; i < _items.length; i++) ...[
+            if (i > 0) const Divider(height: 1),
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              childrenPadding: const EdgeInsets.only(bottom: 12),
+              shape: const Border(),
+              collapsedShape: const Border(),
+              title: Text(
+                _items[i].question,
+                style: textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(_items[i].answer, style: textTheme.bodyMedium),
+                ),
+              ],
+            ),
+          ],
+        ],
       ),
     );
   }

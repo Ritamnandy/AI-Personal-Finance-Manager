@@ -23,6 +23,7 @@ class TransactionModel {
     required this.description,
     required this.date,
     this.account = 'Main Wallet',
+    this.accountId,
     this.notes,
   });
 
@@ -34,6 +35,7 @@ class TransactionModel {
   final String description;
   final DateTime date;
   final String account;
+  final String? accountId;
   final String? notes;
 
   bool get isIncome => type == TransactionType.income;
@@ -48,6 +50,7 @@ class TransactionModel {
     String? description,
     DateTime? date,
     String? account,
+    String? accountId,
     String? notes,
   }) => TransactionModel(
     id: id ?? this.id,
@@ -58,11 +61,13 @@ class TransactionModel {
     description: description ?? this.description,
     date: date ?? this.date,
     account: account ?? this.account,
+    accountId: accountId ?? this.accountId,
     notes: notes ?? this.notes,
   );
 
   factory TransactionModel.fromJson(Map<String, dynamic> json) {
     final categoryObj = json['category'];
+    final accountObj = json['account'];
     final categoryName = categoryObj is Map<String, dynamic>
         ? (categoryObj['name'] ?? 'General').toString()
         : (json['categoryName'] ?? json['category'] ?? 'General').toString();
@@ -82,21 +87,37 @@ class TransactionModel {
             (json['date'] ?? json['createdAt'] ?? '').toString(),
           ) ??
           DateTime.now(),
-      account: (json['account'] ?? 'Main Wallet').toString(),
+      account: accountObj is Map<String, dynamic>
+          ? (accountObj['name'] ?? 'Main Wallet').toString()
+          : (accountObj ?? 'Main Wallet').toString(),
+      accountId: json['accountId']?.toString(),
       notes: json['notes'] as String?,
     );
   }
 
   Map<String, dynamic> toPayload() => {
-    'amount': amount,
+    if (accountId != null && accountId!.isNotEmpty) 'accountId': accountId,
+    'amount': amount.toStringAsFixed(2),
     'type': type.apiValue,
     'categoryId': categoryId,
-    'category': categoryName,
     'description': description,
-    'date': date.toIso8601String(),
-    'account': account,
-    if (notes != null && notes!.isNotEmpty) 'notes': notes,
+    'date': _dateOnly(date),
   };
+
+  static String _dateOnly(DateTime value) =>
+      '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
+}
+
+class AccountOption {
+  const AccountOption({required this.id, required this.name});
+
+  final String id;
+  final String name;
+
+  factory AccountOption.fromJson(Map<String, dynamic> json) => AccountOption(
+    id: (json['id'] ?? '').toString(),
+    name: (json['name'] ?? 'Account').toString(),
+  );
 }
 
 class TransactionFilterParams {
@@ -123,10 +144,12 @@ class TransactionFilterParams {
     'limit': limit,
     if (type != null) 'type': type!.apiValue,
     if (categoryId != null && categoryId!.isNotEmpty) 'categoryId': categoryId,
-    if (search != null && search!.trim().isNotEmpty) 'search': search!.trim(),
-    if (startDate != null) 'startDate': startDate!.toIso8601String(),
-    if (endDate != null) 'endDate': endDate!.toIso8601String(),
+    if (startDate != null) 'from': _dateOnly(startDate!),
+    if (endDate != null) 'to': _dateOnly(endDate!),
   };
+
+  static String _dateOnly(DateTime value) =>
+      '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
 }
 
 double _parseDouble(dynamic value) {

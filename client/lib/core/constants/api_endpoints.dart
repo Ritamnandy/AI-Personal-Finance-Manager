@@ -60,6 +60,7 @@ abstract final class ApiEndpoints {
 
   // AI Assistant (`/api/v1/ai`)
   static const String aiChat = '$apiPrefix/ai/chat';
+  static const String aiChatStream = '$apiPrefix/ai/chat/stream';
   static const String aiConversations = '$apiPrefix/ai/conversations';
   static String aiConversationById(String id) => '$aiConversations/$id';
   static String aiConversationMessages(String id) =>

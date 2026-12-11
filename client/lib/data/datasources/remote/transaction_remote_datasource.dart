@@ -11,6 +11,17 @@ class TransactionRemoteDataSource {
 
   final DioClient _client;
 
+  Future<List<AccountOption>> getAccounts() async {
+    final res = await _client.get(ApiEndpoints.accounts);
+    return ApiResponse.parse(
+      res.data,
+      (json) => (json as List<dynamic>)
+          .whereType<Map<String, dynamic>>()
+          .map(AccountOption.fromJson)
+          .toList(),
+    ).data;
+  }
+
   Future<PaginatedResponse<TransactionModel>> getTransactions(
     TransactionFilterParams params, {
     CancelToken? cancelToken,
@@ -20,13 +31,20 @@ class TransactionRemoteDataSource {
       queryParameters: params.toQueryParameters(),
       cancelToken: cancelToken,
     );
-    return ApiResponse.parse(
-      res.data,
-      (json) => PaginatedResponse.fromJson(
-        json,
+    final response = res.data;
+    if (response is Map<String, dynamic> && response['data'] is List) {
+      final meta = response['meta'] is Map<String, dynamic>
+          ? response['meta'] as Map<String, dynamic>
+          : null;
+      return PaginatedResponse.fromJson(
+        response['data'],
         TransactionModel.fromJson,
-        itemsKey: 'transactions',
-      ),
+        metadata: meta,
+      );
+    }
+    return ApiResponse.parse(
+      response,
+      (json) => PaginatedResponse.fromJson(json, TransactionModel.fromJson),
     ).data;
   }
 

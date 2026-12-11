@@ -12,6 +12,9 @@ class TransactionRepositoryImpl implements TransactionRepository {
   final TransactionRemoteDataSource remote;
 
   @override
+  Future<List<AccountOption>> getAccounts() => remote.getAccounts();
+
+  @override
   Future<PaginatedResponse<TransactionModel>> getTransactions(
     TransactionFilterParams params, {
     CancelToken? cancelToken,

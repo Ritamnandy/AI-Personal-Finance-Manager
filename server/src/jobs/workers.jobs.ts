@@ -6,6 +6,7 @@ import { sendPasswordChangedMail, sendResetPasswordMail, sendVerifyEmailMail, se
 import type { ChangedPasswordConfirmation, ResetPassword, VerifyEmail, WellcomeMail } from "../types/email.types.js";
 import { logger } from "../utils/logger.js";
 import { connection } from "../config/redis.config.js";
+import { errorDetails } from "../observability/error-details.js";
 
 // email worker for(verification, reset password mail)
 const firstWorker = new Worker( QUEUE_NAME, async ( job: Job ) =>
@@ -66,7 +67,16 @@ firstWorker.on( "completed", ( job ) =>
 } )
 firstWorker.on( "failed", ( job, err ) =>
 {
-    logger.error( { error: err }, `Email job failed: ${ job?.id }` );
+    if ( process.env.NODE_ENV === "production" )
+    {
+        logger.error( { error: err }, `Email job failed: ${ job?.id }` );
+    } else
+    {
+        logger.error(
+            { ...errorDetails( err, true ), jobId: job?.id, queue: QUEUE_NAME },
+            `Email job failed: ${ job?.id }`,
+        );
+    }
 
 } )
 
@@ -76,5 +86,14 @@ secondWorker.on( "completed", ( job ) =>
 } )
 secondWorker.on( "failed", ( job, err ) =>
 {
-    logger.error( { error: err }, `Notification job failed: ${ job?.id }` );
+    if ( process.env.NODE_ENV === "production" )
+    {
+        logger.error( { error: err }, `Notification job failed: ${ job?.id }` );
+    } else
+    {
+        logger.error(
+            { ...errorDetails( err, true ), jobId: job?.id, queue: SECOND_QUEUE_NAME },
+            `Notification job failed: ${ job?.id }`,
+        );
+    }
 } )

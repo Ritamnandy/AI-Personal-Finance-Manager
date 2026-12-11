@@ -27,7 +27,7 @@ export function requestLogger ( req: Request, res: Response, next: NextFunction 
     const base = {
         requestId,
         method: req.method,
-        url: req.originalUrl,
+        url: process.env.NODE_ENV === "production" ? req.originalUrl : req.path,
         ip: req.ip,
         userAgent: req.get( "user-agent" ),
     };
@@ -56,10 +56,10 @@ export function requestLogger ( req: Request, res: Response, next: NextFunction 
 
         if ( status >= 500 )
         {
-            logger.error( data, "Request failed" );
+            if ( !res.locals.errorLogged ) logger.error( data, "Request failed" );
         } else if ( status >= 400 )
         {
-            logger.warn( data, "Request rejected" );
+            if ( !res.locals.errorLogged ) logger.warn( data, "Request rejected" );
         } else if ( durationMs > SLOW_REQUEST_MS )
         {
             logger.warn( data, "Slow request" );

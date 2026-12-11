@@ -24,9 +24,17 @@ class DashboardSummaryModel {
   factory DashboardSummaryModel.fromJson(Map<String, dynamic> json) {
     final rawWeekly = json['weeklySpending'] as List<dynamic>? ?? const [];
     final rawRecent = json['recentTransactions'] as List<dynamic>? ?? const [];
+    final balances = json['accountBalanceByCurrency'] is Map<String, dynamic>
+        ? json['accountBalanceByCurrency'] as Map<String, dynamic>
+        : const <String, dynamic>{};
+    final baseCurrency = json['baseCurrency']?.toString();
 
     return DashboardSummaryModel(
-      totalBalance: _d(json['totalBalance'] ?? json['balance']),
+      totalBalance: _d(
+        json['totalBalance'] ??
+            json['balance'] ??
+            (baseCurrency == null ? null : balances[baseCurrency]),
+      ),
       totalIncome: _d(json['totalIncome'] ?? json['income']),
       totalExpense: _d(json['totalExpense'] ?? json['expense']),
       totalSavings: _d(json['totalSavings'] ?? json['savings']),
@@ -59,13 +67,20 @@ class MonthlyAnalyticsPoint {
   final double expense;
   final double savings;
 
-  factory MonthlyAnalyticsPoint.fromJson(Map<String, dynamic> json) =>
-      MonthlyAnalyticsPoint(
-        label: (json['label'] ?? json['month'] ?? '').toString(),
-        income: _d(json['income']),
-        expense: _d(json['expense']),
-        savings: _d(json['savings']),
-      );
+  factory MonthlyAnalyticsPoint.fromJson(Map<String, dynamic> json) {
+    final totals = json['currencyTotals'] is Map<String, dynamic>
+        ? json['currencyTotals'] as Map<String, dynamic>
+        : const <String, dynamic>{};
+    final firstCurrency =
+        totals.values.whereType<Map<String, dynamic>>().firstOrNull ??
+        const <String, dynamic>{};
+    return MonthlyAnalyticsPoint(
+      label: (json['label'] ?? json['month'] ?? '').toString(),
+      income: _d(json['income'] ?? firstCurrency['income']),
+      expense: _d(json['expense'] ?? firstCurrency['expense']),
+      savings: _d(json['savings'] ?? firstCurrency['savings']),
+    );
+  }
 }
 
 class CategoryBreakdownItem {
@@ -113,27 +128,31 @@ class FinancialReportModel {
   final List<String> highlights;
   final DateTime generatedAt;
 
-  factory FinancialReportModel.fromJson(Map<String, dynamic> json) =>
-      FinancialReportModel(
-        id: (json['id'] ?? '').toString(),
-        title: (json['title'] ?? 'Monthly Financial Report').toString(),
-        periodLabel: (json['periodLabel'] ?? json['period'] ?? 'Current Month')
-            .toString(),
-        totalIncome: _d(json['totalIncome'] ?? json['income']),
-        totalExpense: _d(json['totalExpense'] ?? json['expense']),
-        totalSavings: _d(json['totalSavings'] ?? json['savings']),
-        savingsRatePercent: _d(
-          json['savingsRatePercent'] ?? json['savingsRate'],
-        ),
-        highlights: (json['highlights'] as List<dynamic>? ?? const [])
-            .map((e) => e.toString())
-            .toList(),
-        generatedAt:
-            DateTime.tryParse(
-              (json['generatedAt'] ?? json['createdAt'] ?? '').toString(),
-            ) ??
-            DateTime.now(),
-      );
+  factory FinancialReportModel.fromJson(Map<String, dynamic> json) {
+    final report = json['report'] is Map<String, dynamic>
+        ? json['report'] as Map<String, dynamic>
+        : json;
+    return FinancialReportModel(
+      id: (json['id'] ?? '').toString(),
+      title: (json['title'] ?? 'Monthly Financial Report').toString(),
+      periodLabel: (json['periodLabel'] ?? report['period'] ?? 'Current Month')
+          .toString(),
+      totalIncome: _d(report['totalIncome'] ?? report['income']),
+      totalExpense: _d(report['totalExpense'] ?? report['expense']),
+      totalSavings: _d(report['totalSavings'] ?? report['savings']),
+      savingsRatePercent: _d(
+        report['savingsRatePercent'] ?? report['savingsRate'],
+      ),
+      highlights: (report['highlights'] as List<dynamic>? ?? const [])
+          .map((e) => e.toString())
+          .toList(),
+      generatedAt:
+          DateTime.tryParse(
+            (json['generatedAt'] ?? json['createdAt'] ?? '').toString(),
+          ) ??
+          DateTime.now(),
+    );
+  }
 }
 
 double _d(dynamic value) {

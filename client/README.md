@@ -31,8 +31,14 @@ The dashboard `FinanceProvider` remains the single in-memory source for financia
 
 ```sh
 flutter pub get
-flutter run
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000
 ```
+
+The default API URL targets a backend running on port `3000` on the host machine
+when the client runs in the Android emulator. Override `API_BASE_URL` for a
+different host or port. In development, failed API requests and response
+decoding errors are written to the `flutter run` terminal with an `[API]` tag;
+request and response bodies are omitted.
 
 ## Included
 

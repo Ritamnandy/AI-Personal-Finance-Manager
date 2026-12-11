@@ -1,4 +1,5 @@
 import 'api_exceptions.dart';
+import 'api_error_logger.dart';
 
 /// Standard envelope parser for backend REST responses.
 ///
@@ -23,6 +24,10 @@ class ApiResponse<T> {
     T Function(dynamic json) decoder,
   ) {
     if (raw is! Map<String, dynamic>) {
+      ApiErrorLogger.log(
+        const ParseException(),
+        stackTrace: StackTrace.current,
+      );
       throw const ParseException();
     }
 
@@ -31,6 +36,12 @@ class ApiResponse<T> {
       final success = raw['success'] as bool? ?? true;
       final message = raw['message'] as String?;
       if (!success) {
+        ApiErrorLogger.log(
+          BadRequestException(
+            message: message ?? 'Request could not be completed.',
+          ),
+          stackTrace: StackTrace.current,
+        );
         throw BadRequestException(
           message: message ?? 'Request could not be completed.',
         );
@@ -44,6 +55,7 @@ class ApiResponse<T> {
         );
       } catch (e) {
         if (e is ApiException) rethrow;
+        ApiErrorLogger.log(e, stackTrace: StackTrace.current);
         throw const ParseException();
       }
     }
@@ -52,6 +64,7 @@ class ApiResponse<T> {
       return ApiResponse<T>(success: true, data: decoder(raw));
     } catch (e) {
       if (e is ApiException) rethrow;
+      ApiErrorLogger.log(e, stackTrace: StackTrace.current);
       throw const ParseException();
     }
   }
@@ -77,18 +90,27 @@ class PaginatedResponse<T> {
     dynamic raw,
     T Function(Map<String, dynamic> item) itemDecoder, {
     String itemsKey = 'items',
+    Map<String, dynamic>? metadata,
   }) {
     if (raw is List) {
       final parsed = raw
           .whereType<Map<String, dynamic>>()
           .map(itemDecoder)
           .toList();
+      final meta = metadata ?? const <String, dynamic>{};
+      final page = (meta['page'] as num?)?.toInt() ?? 1;
+      final limit = (meta['limit'] as num?)?.toInt() ?? parsed.length;
+      final total = (meta['total'] as num?)?.toInt() ?? parsed.length;
+      final totalPages = (meta['totalPages'] as num?)?.toInt();
       return PaginatedResponse<T>(
         items: parsed,
-        page: 1,
-        limit: parsed.length,
-        total: parsed.length,
-        hasMore: false,
+        page: page,
+        limit: limit,
+        total: total,
+        hasMore:
+            (meta['hasMore'] as bool?) ??
+            (meta['hasNextPage'] as bool?) ??
+            (totalPages != null ? page < totalPages : page * limit < total),
       );
     }
 
@@ -122,6 +144,7 @@ class PaginatedResponse<T> {
     final totalPages = (pagination['totalPages'] as num?)?.toInt();
     final hasMore =
         (pagination['hasMore'] as bool?) ??
+        (pagination['hasNextPage'] as bool?) ??
         (totalPages != null ? page < totalPages : (page * limit) < total);
 
     return PaginatedResponse<T>(

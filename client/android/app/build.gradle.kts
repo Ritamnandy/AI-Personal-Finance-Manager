@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.finpilot"
+    namespace = "com.example.client"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 

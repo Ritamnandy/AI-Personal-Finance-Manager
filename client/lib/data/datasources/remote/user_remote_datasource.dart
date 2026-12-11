@@ -25,7 +25,7 @@ class UserRemoteDataSource {
   }) async {
     final res = await _client.patch(
       ApiEndpoints.userProfile,
-      data: {'name': ?name, 'currency': ?currency, 'avatarUrl': ?avatarUrl},
+      data: {'fullName': ?name},
     );
     return ApiResponse.parse(
       res.data,

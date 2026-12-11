@@ -222,7 +222,10 @@ class _AssistantScreenState extends State<AssistantScreen> {
                           chat.messages.length + (chat.isSending ? 1 : 0),
                       itemBuilder: (_, index) {
                         if (index >= chat.messages.length) {
-                          return const _TypingIndicatorBubble();
+                          return _TypingIndicatorBubble(
+                            message:
+                                chat.toolStatus ?? 'Flowza AI is thinking...',
+                          );
                         }
                         final msg = chat.messages[index];
                         return _ChatMessageBubble(message: msg)
@@ -462,7 +465,9 @@ class _ChatMessageBubble extends StatelessWidget {
 }
 
 class _TypingIndicatorBubble extends StatelessWidget {
-  const _TypingIndicatorBubble();
+  const _TypingIndicatorBubble({required this.message});
+
+  final String message;
 
   @override
   Widget build(BuildContext context) {
@@ -482,7 +487,7 @@ class _TypingIndicatorBubble extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      'Flowza AI is thinking...',
+                      message,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                   ],

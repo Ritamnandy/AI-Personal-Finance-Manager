@@ -4,10 +4,10 @@ import {
     ToolMessage,
     type BaseMessage,
 } from "@langchain/core/messages";
-const BENGALI_DIGITS = "০১২৩৪৫৬৭৮৯";
+const BENGALI_DIGITS = "0123456789";
 const NUMBERS = /\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d+(?:\.\d+)?/g;
 const ascii = (value: string) =>
-    value.replace(/[০-৯]/g, (digit) => String(BENGALI_DIGITS.indexOf(digit)));
+    value.replace(/[0-9]/g, (digit) => String(BENGALI_DIGITS.indexOf(digit)));
 const contentText = (message: BaseMessage) =>
     typeof message.content === "string"
         ? message.content

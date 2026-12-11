@@ -164,6 +164,11 @@ class _TestTxRepo implements TransactionRepository {
   ];
 
   @override
+  Future<List<AccountOption>> getAccounts() async => const [
+    AccountOption(id: 'account-1', name: 'Main Wallet'),
+  ];
+
+  @override
   Future<PaginatedResponse<TransactionModel>> getTransactions(
     TransactionFilterParams params, {
     CancelToken? cancelToken,
@@ -244,6 +249,7 @@ class _TestAiRepo implements AiRepository {
   Future<AiChatReply> sendMessage({
     required String message,
     String? conversationId,
+    void Function(String status)? onProgress,
   }) async => AiChatReply(
     conversationId: 'conv-1',
     message: AiMessageModel(

@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -31,13 +32,22 @@ class _FlowzaAppState extends State<FlowzaApp> {
   @override
   Widget build(BuildContext context) {
     final theme = context.watch<ThemeProvider>();
-    return MaterialApp.router(
-      title: AppConstants.appName,
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: theme.mode,
-      routerConfig: _appRouter.router,
+
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
+
+    return ScreenUtilInit(
+      designSize: Size(width, height),
+      minTextAdapt: true,
+      splitScreenMode: true,
+      child: MaterialApp.router(
+        title: AppConstants.appName,
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: theme.mode,
+        routerConfig: _appRouter.router,
+      ),
     );
   }
 }

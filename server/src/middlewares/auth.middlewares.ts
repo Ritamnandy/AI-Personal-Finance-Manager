@@ -76,7 +76,7 @@ export const verifyJwt = asyncHandler( async ( req: Request, res: Response, next
     }
 
     req.user = { id: user.id, email: user.email }; // email from DB, not from token
-    console.log( "User:", req.user );
+    // console.log( "User:", req.user );
 
     next();
 } );
