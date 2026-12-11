@@ -17,31 +17,60 @@ import { categoryTools } from "../tools/category.tools.js";
 import type { PendingAction } from "../actions.types.js";
 import type { AgentStateType } from "./agent.state.js";
 
-export const createAgentComponents = ( userId: string, pending: PendingAction[], baseCurrency?: string ) =>
-{
+export const createAgentComponents = (
+    userId: string,
+    pending: PendingAction[],
+    baseCurrency?: string,
+) => {
     const tools = [
-        ...accountTools( userId ), ...categoryTools( userId ), ...transactionTools( userId, pending ), ...budgetTools( userId, pending ),
-        ...analyticsTools( userId ), ...reportTools( userId ),
+        ...accountTools(userId),
+        ...categoryTools(userId),
+        ...transactionTools(userId, pending),
+        ...budgetTools(userId, pending),
+        ...analyticsTools(userId),
+        ...reportTools(userId),
     ];
-    const model = new ChatOpenAI(
-        {
-            apiKey: env.GROQ_API_KEY,
-            model: env.GROQ_AI_MODEL,
-            configuration: {
-                baseURL: "https://api.groq.com/openai/v1",
+    const model = new ChatOpenAI({
+        apiKey: env.GROQ_API_KEY,
+        model: "openai/gpt-oss-20b",
+        configuration: {
+            baseURL: "https://api.groq.com/openai/v1",
+        },
+        temperature: 0.7,
+    }).bindTools(tools);
+    const agentNode = async (state: AgentStateType) => {
+        const history = state.messages.filter(
+            (message) => !(message instanceof SystemMessage),
+        );
+        const messages = [
+            new SystemMessage(
+                `${systemPrompt}\n${financePrompt}\n${toolPrompt}\n${runtimeContext(baseCurrency ? { baseCurrency } : {})}`,
+            ),
+            ...history,
+        ];
+        const response = await model.invoke(messages);
+        const usage = (
+            response as unknown as {
+                usage_metadata?: {
+                    input_tokens?: number;
+                    output_tokens?: number;
+                };
+            }
+        ).usage_metadata;
+        metrics.modelTokens(
+            usage?.input_tokens ?? 0,
+            usage?.output_tokens ?? 0,
+        );
+        logger.info(
+            {
+                userId,
+                conversationId: state.conversationId,
+                traceId: currentTrace()?.traceId,
+                toolCalls: response.tool_calls?.map((call) => call.name) ?? [],
             },
-            temperature: 0.7,
-        }
-    ).bindTools( tools );
-    const agentNode = async ( state: AgentStateType ) =>
-    {
-        const history = state.messages.filter( ( message ) => !( message instanceof SystemMessage ) );
-        const messages = [ new SystemMessage( `${ systemPrompt }\n${ financePrompt }\n${ toolPrompt }\n${ runtimeContext( baseCurrency ? { baseCurrency } : {} ) }` ), ...history ];
-        const response = await model.invoke( messages );
-        const usage = ( response as unknown as { usage_metadata?: { input_tokens?: number; output_tokens?: number } } ).usage_metadata;
-        metrics.modelTokens( usage?.input_tokens ?? 0, usage?.output_tokens ?? 0 );
-        logger.info( { userId, conversationId: state.conversationId, traceId: currentTrace()?.traceId, toolCalls: response.tool_calls?.map( ( call ) => call.name ) ?? [] }, "Finance agent model step completed" );
-        return { messages: [ response ] };
+            "Finance agent model step completed",
+        );
+        return { messages: [response] };
     };
     return { tools, agentNode };
 };

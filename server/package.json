@@ -7,6 +7,8 @@
         "build": "tsc",
         "start": "node dist/src/index.js",
         "dev": "bun --watch src/index.ts",
+        "format:ai": "prettier --write \"src/ai/**/*.ts\"",
+        "format:ai:check": "prettier --check \"src/ai/**/*.ts\"",
         "test": "bun --env-file=.env.test test",
         "test:coverage": "bun --env-file=.env.test test --coverage --coverage-threshold=80"
     },
@@ -23,6 +25,7 @@
         "@types/node": "^26.6.6",
         "@types/pg": "^8.23.1",
         "@types/request-ip": "^0.0.41",
+        "prettier": "^3.10.2",
         "prisma": "^7.10.1",
         "tsx": "^4.23.15",
         "typescript": "^7.0.2"
