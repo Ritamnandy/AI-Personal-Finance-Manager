@@ -1,6 +1,6 @@
 
 import { Router } from "express";
-import { getCurrentUserController, updateProfileController, uploadProfileImageController } from "../controllers/user.controller.js";
+import { getCurrentUserController, updateProfileController, uploadProfileImageController, deleteAccountController } from "../controllers/user.controller.js";
 import { userValidationScheme } from "../validators/user.validate.js";
 import { verifyJwt } from "../middlewares/auth.middlewares.js";
 import { profileImageUpload } from "../middlewares/multer.middlewares.js";
@@ -14,5 +14,6 @@ userRouter.use( verifyJwt );
 userRouter.get( "/me", getCurrentUserController );
 userRouter.patch( "/me", validate( userValidationScheme.updateProfile ), updateProfileController );
 userRouter.post( "/me/profile-image", profileImageUpload, uploadProfileImageController );
+userRouter.delete( "/me", deleteAccountController );
 
 export { userRouter };

@@ -31,4 +31,10 @@ const uploadProfileImageController = asyncHandler( async ( req: Request, res: Re
     return res.status( 200 ).json( ApiResponse.ok( "Profile image updated successfully", user ) );
 } );
 
-export { getCurrentUserController, updateProfileController, uploadProfileImageController };
+const deleteAccountController = asyncHandler( async ( req: Request, res: Response ) =>
+{
+    await userService.deleteAccount( getUserId( req ) );
+    return res.status( 200 ).json( ApiResponse.ok( "Account permanently deleted", null ) );
+} );
+
+export { getCurrentUserController, updateProfileController, uploadProfileImageController, deleteAccountController };

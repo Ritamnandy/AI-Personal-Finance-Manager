@@ -102,6 +102,18 @@ export class UserService
         return user;
     }
 
+    async deleteAccount ( userId: string ): Promise<void>
+    {
+        const user = await this.repository.deleteUser( userId );
+        if ( !user ) throw ApiError.notFound( "User not found" );
+
+        await this.clearCachedProfile( userId );
+        if ( user.avatarPublicId?.startsWith( `${ AVATAR_FOLDER }/` ) )
+        {
+            void this.deleteImageSafely( user.avatarPublicId, userId, "profile image after account deletion" );
+        }
+    }
+
     /** কখনো throw করে না: মুছতে না পারলে শুধু লগ */
     private async deleteImageSafely ( publicId: string, userId: string, what: string ): Promise<void>
     {
