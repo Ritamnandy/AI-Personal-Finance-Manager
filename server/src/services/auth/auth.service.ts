@@ -138,14 +138,14 @@ export class AuthService
         }
         const { otp } = otpResult;
         const passwordHash = await hashPassword( data.password );
-
+        await this.redisService.set( registerKey( data.email ), JSON.stringify( { ...data, password: passwordHash } ), REGISTER_DATA_EXPIRY )
         this.runInBackground(
             () => this.mailsService.VerificationMail( { name: data.fullName, toEmail: data.email, otp } ),
             'Verification mail send failed',
             { email: data.email },
             () => Promise.all( [
                 this.otpService.revoke( data.email, 'register' ),
-                this.redisService.set( registerKey( data.email ), JSON.stringify( { ...data, password: passwordHash } ), REGISTER_DATA_EXPIRY )
+
             ] )
 
         );
@@ -266,14 +266,14 @@ export class AuthService
 
             } ),
             'Wellcome mail failed',
-            { userId: createdUser.id },
-            () => Promise.all( [
-                this.redisService.delete( registerKey( data.email ) ),
-                this.redisService.delete( otpKey( 'register', data.email ) ),
-                this.redisService.delete( otpCooldownKey( 'register', data.email ) ),
-            ] )
+            { userId: createdUser.id }
 
         );
+        await Promise.all( [
+            this.redisService.delete( registerKey( data.email ) ),
+            this.redisService.delete( otpKey( 'register', data.email ) ),
+            this.redisService.delete( otpCooldownKey( 'register', data.email ) ),
+        ] )
         logger.info( { email: createdUser.email }, 'User registered successfully' )
         return {
             message: 'User registered successfully',
@@ -412,9 +412,10 @@ export class AuthService
                 { userId: user.id },
                 () => Promise.all( [
                     this.otpService.revoke( email, 'reset-password' ),
-                    this.redisService.delete( resetTokenKey( hashedToken ) ),
+
                 ] ),
             );
+            
             logger.info( { userId: user.id }, 'Password reset requested' );
         }
 
@@ -458,11 +459,11 @@ export class AuthService
             () => this.mailsService.PasswordChangedMail( { name: user.fullName, toEmail: user.email } ),
             'Password changed mail failed',
             { userId: user.id },
-            () => Promise.all( [
-                this.redisService.delete( resetTokenKey( hashedToken ) ),
-                this.redisService.delete( userProfileCacheKey( user.id ) ),
-            ] )
         );
+        await Promise.all( [
+            this.redisService.delete( resetTokenKey( hashedToken ) ),
+            this.redisService.delete( userProfileCacheKey( user.id ) ),
+        ] )
 
         logger.info( { userId: user.id }, 'Password reset successfully' );
         return { message: 'Password reset successfully' };

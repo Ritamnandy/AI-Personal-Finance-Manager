@@ -86,7 +86,7 @@ const createLimiter = ( {
                 ? Math.max( 1, Math.ceil( ( info.resetTime.getTime() - Date.now() ) / 1000 ) )
                 : undefined;
 
-            // প্রথম বাধার সময় একবারই লগ, আক্রমণে লগ ভরবে না
+            // first violation log, not for every attempt
             if ( !info || info.used === info.limit + 1 )
             {
                 logger.warn( { label, ip: getClientIp( req ), path: req.path }, "Rate limit exceeded" );

@@ -22,6 +22,17 @@ export const conversationsController = asyncHandler( async ( req: Request, res: 
     return res.status( 200 ).json( ApiResponse.ok( "AI conversations retrieved successfully", result ) );
 } );
 
+export const getConversationController = asyncHandler( async ( req: Request, res: Response ) =>
+{
+    const userId = req.user?.id;
+    const conversationId = req.params.id;
+    if ( !userId ) throw ApiError.unauthorized( "Unauthorized request" );
+    if ( typeof conversationId !== "string" ) throw ApiError.badRequest( "Invalid conversation ID" );
+    const result = await aiService.conversation( userId, conversationId );
+    if ( !result ) throw ApiError.notFound( "Conversation not found" );
+    return res.status( 200 ).json( ApiResponse.ok( "AI conversation retrieved successfully", result ) );
+} );
+
 export const conversationMessagesController = asyncHandler( async ( req: Request, res: Response ) =>
 {
     const userId = req.user?.id;

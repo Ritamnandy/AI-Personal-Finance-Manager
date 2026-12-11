@@ -108,7 +108,7 @@ class AuthRepository implements IAuthRepository
         {
             await prisma.user.update( {
                 where: { id: userId },
-                data: { password: passwordHash, refreshTokens: null }, 
+                data: { password: passwordHash, refreshTokens: null },
             } );
             return true;
         }
@@ -197,7 +197,7 @@ class AuthRepository implements IAuthRepository
                     id: userId
                 },
                 data: {
-                    refreshToken
+                    refreshTokens: refreshToken
                 }
             } )
             return response ? true : false;

@@ -38,7 +38,7 @@ export const verifyJwt = asyncHandler( async ( req: Request, res: Response, next
     {
         payload = jwt.verify( token, env.JWT_ACCESS_SECRET, {
             algorithms: [ "HS256" ],
-            clockTolerance: 5, 
+            clockTolerance: 5,
         } );
     }
     catch ( error )
@@ -76,5 +76,7 @@ export const verifyJwt = asyncHandler( async ( req: Request, res: Response, next
     }
 
     req.user = { id: user.id, email: user.email }; // email from DB, not from token
+    console.log( "User:", req.user );
+
     next();
 } );

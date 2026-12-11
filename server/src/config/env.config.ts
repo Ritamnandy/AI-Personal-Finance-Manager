@@ -75,6 +75,7 @@ const envSchema = z.object( {
         .regex( /^\d+[smhd]$/, "Invalid refresh token expiration format" )
         .default( "60d" ),
     GROQ_API_KEY: z.string().min( 1, "GROQ_API_KEY is required" ),
+    GROQ_AI_MODEL: z.string().min( 1, "GROQ_AI_MODEL is required" ),
     OTP_HMAC_SECRET: z.string()
         .min( 32, "OTP_HMAC_SECRET must be at least 32 characters" ),
     // Redis
@@ -100,7 +101,9 @@ const envSchema = z.object( {
     MAIL_USER: z.string().email( "Invalid MAIL_USER email" ),
 
     MAIL_PASSWORD: z.string().min( 1, "MAIL_PASSWORD is required" ),
-
+    MAIL_HOST: z.string().min( 1, "MAIL_HOST is required" ),
+    MAIL_PORT: z.coerce.number().int().min( 1 ).max( 65535 ).default( 587 ),
+    MY_EMAIL: z.string().email( "Invalid MY_EMAIL email" ),
     // Cloudinary
     CLOUDINARY_CLOUD_NAME: z
         .string()

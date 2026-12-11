@@ -131,6 +131,7 @@ export class AiService {
     }
 
     conversations(userId: string, page = 1, limit = 30) { return this.memory.list(userId, page, limit); }
+    conversation(userId: string, conversationId: string) { return this.memory.conversation(userId, conversationId); }
     messages(userId: string, conversationId: string, page = 1, limit = 50) { return this.memory.messages(userId, conversationId, page, limit); }
     deleteConversation(userId: string, conversationId: string) { return this.memory.delete(userId, conversationId); }
 }

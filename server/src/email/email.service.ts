@@ -6,6 +6,9 @@ import { env } from "../config/env.config.js";
 
 const transporter = Nodemailer.createTransport( {
     service: "gmail",
+    host: env.MAIL_HOST,
+    port: env.MAIL_PORT,
+    secure: false,
     auth: {
         user: env.MAIL_USER,
         pass: env.MAIL_PASSWORD,
@@ -22,7 +25,7 @@ const sendMail = async (
     try
     {
         await transporter.sendMail( {
-            from: `"Finance Manager" <${ process.env.MAIL_USER as string }>`,
+            from: `"FinPilot" <${ env.MAIL_USER }`,
             to,
             subject,
             html,

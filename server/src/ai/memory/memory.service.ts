@@ -18,6 +18,7 @@ export class MemoryService {
     }
     claim(userId: string, conversationId: string, token: string) { return this.memory.claimPending(userId, conversationId, token); }
     list(userId: string, page?: number, limit?: number) { return this.memory.listConversations(userId, page, limit); }
+    conversation(userId: string, conversationId: string) { return this.memory.conversation(userId, conversationId); }
     messages(userId: string, conversationId: string, page?: number, limit?: number) { return this.memory.listMessages(userId, conversationId, page, limit); }
     delete(userId: string, conversationId: string) { return this.memory.deleteConversation(userId, conversationId); }
     baseCurrency(userId: string) { return this.memory.baseCurrency(userId); }

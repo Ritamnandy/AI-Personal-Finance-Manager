@@ -25,6 +25,10 @@ export class ConversationMemory {
         try { return await prisma.aiConversation.findFirst({ where: { id: conversationId, userId }, select: { id: true } }); }
         catch (error) { handlePrismaError(error, "ai.conversation.find"); }
     }
+    async conversation(userId: string, conversationId: string) {
+        try { return await prisma.aiConversation.findFirst({ where: { id: conversationId, userId }, select: { id: true, title: true, createdAt: true, updatedAt: true } }); }
+        catch (error) { handlePrismaError(error, "ai.conversation.find"); }
+    }
     async recent(userId: string, conversationId: string, limit = 10) {
         try {
             const owner = await this.ownedConversation(userId, conversationId);

@@ -67,7 +67,9 @@ const refreshTokenController = asyncHandler( async ( req: Request, res: Response
 const forgotPasswordController = asyncHandler( async ( req: Request, res: Response ) =>
 {
     const response = await authServices.forgotPassword( req.body );
-    return res.status( 200 ).json( ApiResponse.ok( response.message, "" ) );
+    return res.status( 200 ).json( ApiResponse.ok( response.message, {
+        token: response.rawToken
+    } ) );
 } )
 
 

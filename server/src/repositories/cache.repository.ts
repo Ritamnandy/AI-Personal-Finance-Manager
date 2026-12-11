@@ -41,6 +41,18 @@ class CacheRepository implements ICacheRepository
         await redis.del( key );
         return result;
     }
+    async deleteByPattern ( pattern: string ): Promise<number>
+    {
+        let cursor = "0";
+        let deleted = 0;
+        do
+        {
+            const [ nextCursor, keys ] = await redis.scan( cursor, "MATCH", pattern, "COUNT", 100 );
+            cursor = nextCursor;
+            if ( keys.length ) deleted += await redis.del( ...keys );
+        } while ( cursor !== "0" );
+        return deleted;
+    }
 }
 
 

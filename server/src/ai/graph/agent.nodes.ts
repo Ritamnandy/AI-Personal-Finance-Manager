@@ -26,7 +26,7 @@ export const createAgentComponents = ( userId: string, pending: PendingAction[],
     const model = new ChatGroq(
         {
             apiKey: env.GROQ_API_KEY,
-            model: "openai/gpt-oss-20b",
+            model: env.GROQ_AI_MODEL,
             temperature: 0
         }
     ).bindTools( tools );

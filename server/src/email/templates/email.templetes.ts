@@ -1,13 +1,13 @@
+import { env } from "../../config/env.config.js";
 
-// mail/mail.templates.ts
-const APP_NAME = 'AI Personal Finance Manager'; // TODO: change to your final app name
+const APP_NAME = 'FinPilot';
 const BRAND_COLOR = '#0f766e'; // teal
 const SUCCESS_COLOR = '#16a34a';
 const WARNING_COLOR = '#d97706';
 const DANGER_COLOR = '#dc2626';
-const SUPPORT_EMAIL = 'support@yourfinanceapp.com'; // TODO: change
-const APP_URL = 'https://yourfinanceapp.com'; // TODO: change
-const DEFAULT_CURRENCY = 'USD'; // TODO: or pass the user's currency per email
+const SUPPORT_EMAIL = env.MY_EMAIL;
+const APP_URL = '#';
+const DEFAULT_CURRENCY = 'INR';
 
 export const escapeHtml = ( value: string | null = '' ): string =>
     ( value ?? '' )

@@ -69,14 +69,14 @@ class UserRepository implements IUserProfileRepository
             {
 
                 const rows = await tx.$queryRaw<{ avatarPublicId: string | null }[]>`
-                SELECT "avatarPublicId" FROM "User" WHERE id = ${ userId } FOR UPDATE
+                SELECT "avatar_public_id" FROM "users" WHERE id = ${ userId } FOR UPDATE
             `;
                 if ( rows.length === 0 ) return null;
 
                 const user = await tx.user.update( {
                     where: { id: userId },
                     data: { avatar: imageUrl, avatarPublicId: publicId },
-                    select: publicUserSelect, // আপনার বর্তমান select
+                    select: publicUserSelect, // just the fields you need
                 } );
 
                 return { user, previousPublicId: rows[ 0 ]!.avatarPublicId };

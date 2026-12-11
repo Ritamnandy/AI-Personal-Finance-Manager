@@ -10,6 +10,7 @@ interface ICacheRepository
     ttl ( key: string ): Promise<number>
     incr ( key: string, ttl: number ): Promise<number>
     getAndDelete ( key: string ): Promise<string | null>
+    deleteByPattern? ( pattern: string ): Promise<number>
 }
 
 export type { ICacheRepository }
