@@ -15,9 +15,9 @@ class SettingsScreen extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Account'),
+        title: const Text('Permanently Delete Account'),
         content: const Text(
-          'This will permanently delete your account and financial records. Continue?',
+          'This action cannot be undone. Your account, transactions, budgets, categories, and AI conversation history will be permanently deleted.',
         ),
         actions: [
           TextButton(
@@ -27,27 +27,40 @@ class SettingsScreen extends StatelessWidget {
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(
-              'Delete',
+              'Delete Forever',
               style: TextStyle(
                 color: AppColors.expense(Theme.of(ctx).brightness),
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
         ],
       ),
     );
-    if (confirmed == true && context.mounted) {
-      final ok = await context.read<ProfileProvider>().deleteAccount();
-      if (ok && context.mounted) {
-        await context.read<AuthProvider>().handleSessionExpired();
-        if (context.mounted) context.go('/welcome');
-      }
+    if (confirmed != true || !context.mounted) return;
+
+    final profile = context.read<ProfileProvider>();
+    final ok = await profile.deleteAccount();
+    if (!context.mounted) return;
+
+    if (ok) {
+      await context.read<AuthProvider>().completeAccountDeletion();
+      if (context.mounted) context.go('/welcome');
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            profile.error ?? 'Failed to delete account. Please try again.',
+          ),
+        ),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthProvider>().user;
+    final profile = context.watch<ProfileProvider>();
     final brightness = Theme.of(context).brightness;
 
     return Scaffold(
@@ -81,15 +94,27 @@ class SettingsScreen extends StatelessWidget {
             SkeuoCard(
               child: ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: Icon(
-                  Icons.delete_forever_rounded,
-                  color: AppColors.expense(brightness),
-                ),
+                enabled: !profile.isSaving,
+                leading: profile.isSaving
+                    ? const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Icon(
+                        Icons.delete_forever_rounded,
+                        color: AppColors.expense(brightness),
+                      ),
                 title: Text(
-                  'Delete Account',
+                  profile.isSaving ? 'Deleting Account...' : 'Delete Account',
                   style: TextStyle(color: AppColors.expense(brightness)),
                 ),
-                onTap: () => _confirmDeleteAccount(context),
+                subtitle: const Text(
+                  'Permanently remove your account and all data',
+                ),
+                onTap: profile.isSaving
+                    ? null
+                    : () => _confirmDeleteAccount(context),
               ),
             ),
           ],

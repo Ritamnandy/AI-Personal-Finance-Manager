@@ -314,6 +314,17 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> completeAccountDeletion() async {
+    await _googleClient.signOut();
+    _user = null;
+    _pendingVerificationEmail = null;
+    _pendingResetEmail = null;
+    _verifiedResetToken = null;
+    _error = null;
+    _status = AuthStatus.unauthenticated;
+    notifyListeners();
+  }
+
   void updateLocalUser(UserModel updated) {
     _user = updated;
     notifyListeners();
