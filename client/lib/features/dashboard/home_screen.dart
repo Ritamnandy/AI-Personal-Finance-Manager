@@ -154,7 +154,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Text(
-                                  'No transactions yet. Tap + Add Expense or ask Flowza AI to log one.',
+                                  'No transactions yet. Tap + Add Expense or ask FinPilot AI to log one.',
                                   style: Theme.of(context).textTheme.bodyMedium,
                                 ),
                               ),
@@ -517,7 +517,7 @@ class _AiInsightCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Flowza AI Insight',
+                'FinPilot AI Insight',
                 style: Theme.of(context).textTheme.labelSmall
                     ?.copyWith(color: Colors.white.withValues(alpha: 0.85)),
               ),

@@ -116,7 +116,8 @@ class ChatProvider extends ChangeNotifier {
         ),
       );
     } catch (_) {
-      const fallback = 'Unable to reach Flowza AI right now. Please try again.';
+      const fallback =
+          'Unable to reach FinPilot AI right now. Please try again.';
       _error = fallback;
       _messages.add(
         AiMessageModel(

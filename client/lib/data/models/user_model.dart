@@ -46,7 +46,7 @@ class UserModel {
 
   factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
     id: (json['id'] ?? json['_id'] ?? '').toString(),
-    name: (json['name'] ?? json['fullName'] ?? 'Flowza User').toString(),
+    name: (json['name'] ?? json['fullName'] ?? 'FinPilot User').toString(),
     email: (json['email'] ?? '').toString(),
     avatarUrl: json['avatarUrl'] as String? ?? json['avatar'] as String?,
     currency: (json['currency'] ?? 'INR').toString(),

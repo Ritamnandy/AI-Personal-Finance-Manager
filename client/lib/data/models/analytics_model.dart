@@ -43,7 +43,7 @@ class DashboardSummaryModel {
       ),
       aiInsight:
           (json['aiInsight'] ??
-                  'Ask Flowza AI to analyze your latest spending patterns.')
+                  'Ask FinPilot AI to analyze your latest spending patterns.')
               .toString(),
       weeklySpending: rawWeekly.map(_d).toList(),
       recentTransactions: rawRecent

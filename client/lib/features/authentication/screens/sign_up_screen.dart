@@ -83,7 +83,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Join Flowza AI',
+                  'Join FinPilot',
                   style: Theme.of(context).textTheme.displayMedium,
                 ),
                 const SizedBox(height: 6),

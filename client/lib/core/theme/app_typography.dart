@@ -1,79 +1,125 @@
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Centralized typography scale using Plus Jakarta Sans.
+/// FinPilot Meridian type roles. Display and headings use Plus Jakarta Sans;
+/// body copy and labels use Instrument Sans; financial metadata uses Red Hat Mono.
 abstract final class AppTypography {
   static TextTheme buildTextTheme(
     Brightness brightness,
     Color primaryText,
     Color secondaryText,
   ) {
-    final fontFamily = GoogleFonts.plusJakartaSans().fontFamily;
     final base = brightness == Brightness.dark
         ? ThemeData.dark().textTheme
         : ThemeData.light().textTheme;
+    final heading = GoogleFonts.plusJakartaSans().fontFamily;
+    final body = GoogleFonts.instrumentSans().fontFamily;
+    TextStyle style({
+      required String? family,
+      required double size,
+      required FontWeight weight,
+      required double height,
+      required double spacing,
+      Color? color,
+    }) => TextStyle(
+      fontFamily: family,
+      fontSize: size,
+      fontWeight: weight,
+      height: height,
+      letterSpacing: spacing,
+      color: color ?? primaryText,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
 
     return base.copyWith(
-      displayLarge: base.displayLarge?.copyWith(
-        fontFamily: fontFamily,
-        fontSize: 34,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.8,
-        color: primaryText,
+      displayLarge: style(
+        family: heading,
+        size: 32,
+        weight: FontWeight.w700,
+        height: 38 / 32,
+        spacing: -0.5,
       ),
-      displayMedium: base.displayMedium?.copyWith(
-        fontFamily: fontFamily,
-        fontSize: 28,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.6,
-        color: primaryText,
+      displayMedium: style(
+        family: heading,
+        size: 26,
+        weight: FontWeight.w700,
+        height: 32 / 26,
+        spacing: -0.3,
       ),
-      headlineMedium: base.headlineMedium?.copyWith(
-        fontFamily: fontFamily,
-        fontSize: 22,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.3,
-        color: primaryText,
+      headlineMedium: style(
+        family: heading,
+        size: 20,
+        weight: FontWeight.w600,
+        height: 26 / 20,
+        spacing: -0.2,
       ),
-      titleLarge: base.titleLarge?.copyWith(
-        fontFamily: fontFamily,
-        fontSize: 18,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.2,
-        color: primaryText,
+      titleLarge: style(
+        family: heading,
+        size: 17,
+        weight: FontWeight.w600,
+        height: 22 / 17,
+        spacing: -0.1,
       ),
-      titleMedium: base.titleMedium?.copyWith(
-        fontFamily: fontFamily,
-        fontSize: 15,
-        fontWeight: FontWeight.w600,
-        color: primaryText,
+      titleMedium: style(
+        family: body,
+        size: 15,
+        weight: FontWeight.w600,
+        height: 20 / 15,
+        spacing: 0,
       ),
-      bodyLarge: base.bodyLarge?.copyWith(
-        fontFamily: fontFamily,
-        fontSize: 15,
-        fontWeight: FontWeight.w500,
-        color: primaryText,
+      bodyLarge: style(
+        family: body,
+        size: 15,
+        weight: FontWeight.w400,
+        height: 22 / 15,
+        spacing: 0,
       ),
-      bodyMedium: base.bodyMedium?.copyWith(
-        fontFamily: fontFamily,
-        fontSize: 13,
-        fontWeight: FontWeight.w500,
+      bodyMedium: style(
+        family: body,
+        size: 14,
+        weight: FontWeight.w400,
+        height: 20 / 14,
+        spacing: 0,
         color: secondaryText,
       ),
-      labelLarge: base.labelLarge?.copyWith(
-        fontFamily: fontFamily,
-        fontSize: 14,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0.1,
-        color: primaryText,
+      bodySmall: style(
+        family: body,
+        size: 12,
+        weight: FontWeight.w400,
+        height: 16 / 12,
+        spacing: 0.1,
+        color: secondaryText,
       ),
-      labelSmall: base.labelSmall?.copyWith(
-        fontFamily: fontFamily,
-        fontSize: 11,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.2,
+      labelLarge: style(
+        family: body,
+        size: 14,
+        weight: FontWeight.w600,
+        height: 18 / 14,
+        spacing: 0.1,
+      ),
+      labelMedium: style(
+        family: body,
+        size: 12,
+        weight: FontWeight.w600,
+        height: 16 / 12,
+        spacing: 0.2,
+      ),
+      labelSmall: style(
+        family: body,
+        size: 12,
+        weight: FontWeight.w600,
+        height: 16 / 12,
+        spacing: 0.25,
         color: secondaryText,
       ),
     );
   }
+
+  static TextStyle get monoSm => GoogleFonts.redHatMono(
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    height: 16 / 12,
+    letterSpacing: 0.2,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
 }

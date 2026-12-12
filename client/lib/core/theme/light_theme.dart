@@ -5,14 +5,28 @@ import 'app_radius.dart';
 import 'app_typography.dart';
 
 ThemeData buildLightTheme() {
-  final colorScheme = ColorScheme.fromSeed(
-    seedColor: AppColors.primary,
-    brightness: Brightness.light,
-    primary: AppColors.primary,
-    secondary: AppColors.secondary,
-    surface: AppColors.lightSurface,
-    error: AppColors.expenseLight,
-  );
+  final colorScheme =
+      ColorScheme.fromSeed(
+        seedColor: AppColors.primary,
+        brightness: Brightness.light,
+        primary: AppColors.primary,
+        secondary: AppColors.secondary,
+        surface: AppColors.lightSurface,
+        error: AppColors.expenseLight,
+      ).copyWith(
+        primaryContainer: const Color(0xFF1A4B8C),
+        onPrimaryContainer: Colors.white,
+        secondaryContainer: const Color(0xFF97F4D9),
+        onSecondaryContainer: const Color(0xFF00382C),
+        surfaceContainerLow: const Color(0xFFF3F3F9),
+        surfaceContainer: const Color(0xFFEDEDF3),
+        surfaceContainerHigh: const Color(0xFFE8E8EE),
+        surfaceContainerHighest: const Color(0xFFE2E2E8),
+        onSurface: const Color(0xFF1A1C20),
+        onSurfaceVariant: const Color(0xFF434750),
+        outline: const Color(0xFF70737D),
+        outlineVariant: const Color(0xFFC3C6D2),
+      );
 
   final textTheme = AppTypography.buildTextTheme(
     Brightness.light,
@@ -25,7 +39,7 @@ ThemeData buildLightTheme() {
     brightness: Brightness.light,
     colorScheme: colorScheme,
     scaffoldBackgroundColor: AppColors.lightBackground,
-    cardColor: AppColors.lightSurface,
+    cardColor: AppColors.lightSurfaceElevated,
     dividerColor: AppColors.lightBorder,
     hintColor: AppColors.lightTextMuted,
     textTheme: textTheme,

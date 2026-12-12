@@ -189,7 +189,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
               ),
             ),
             const SizedBox(width: 10),
-            const Text('Flowza AI'),
+            const Text('FinPilot AI'),
           ],
         ),
         actions: [
@@ -224,7 +224,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                         if (index >= chat.messages.length) {
                           return _TypingIndicatorBubble(
                             message:
-                                chat.toolStatus ?? 'Flowza AI is thinking...',
+                                chat.toolStatus ?? 'FinPilot AI is thinking...',
                           );
                         }
                         final msg = chat.messages[index];

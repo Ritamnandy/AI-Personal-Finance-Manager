@@ -1,4 +1,4 @@
-/// Centralized spacing scale for Flowza AI.
+/// Centralized 8px spacing scale (with a 4px half-step) from Stitch.
 abstract final class AppSpacing {
   static const double xxs = 4;
   static const double xs = 8;
@@ -9,7 +9,7 @@ abstract final class AppSpacing {
   static const double xxl = 32;
   static const double xxxl = 40;
 
-  static const double pageHorizontal = 20;
-  static const double cardPadding = 18;
-  static const double sectionGap = 24;
+  static const double pageHorizontal = 16;
+  static const double cardPadding = 12;
+  static const double sectionGap = 16;
 }

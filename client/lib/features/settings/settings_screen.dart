@@ -139,28 +139,23 @@ class _FaqSection extends StatelessWidget {
   static const List<_FaqItem> _items = [
     _FaqItem(
       question: 'How does the FinPilot AI Assistant work?',
-      answer:
-          'You can ask the AI Assistant to summarize your spending, analyze category trends, check budget progress, or log transactions. Any financial change proposed by the assistant requires your confirmation.',
+      answer: 'You can ask the AI Assistant to summarize your spending, analyze category trends, check budget progress, or log transactions. Any financial change proposed by the assistant requires your confirmation.',
     ),
     _FaqItem(
       question: 'How do budget alerts work?',
-      answer:
-          'Each budget has an alert threshold (80% by default). As your expenses approach or exceed that threshold, Flowza highlights the budget status so you can adjust spending early.',
+      answer: 'Each budget has an alert threshold (80% by default). As your expenses approach or exceed that threshold, FinPilot highlights the budget status so you can adjust spending early.',
     ),
     _FaqItem(
       question: 'How is my account and session data secured?',
-      answer:
-          'Access and refresh tokens are stored in encrypted device storage and automatically refreshed when needed. Passwords are never stored on the device.',
+      answer: 'Access and refresh tokens are stored in encrypted device storage and automatically refreshed when needed. Passwords are never stored on the device.',
     ),
     _FaqItem(
       question: 'How do I update my profile picture or name?',
-      answer:
-          'Go to the Profile tab, tap your avatar to upload a JPEG, PNG, WebP, or AVIF image (up to 5 MB), or tap the edit icon next to your name.',
+      answer: 'Go to the Profile tab, tap your avatar to upload a JPEG, PNG, WebP, or AVIF image (up to 5 MB), or tap the edit icon next to your name.',
     ),
     _FaqItem(
       question: 'What happens if I permanently delete my account?',
-      answer:
-          'Deleting your account permanently removes your profile, transactions, budgets, categories, and AI conversation history from our servers. This action cannot be undone.',
+      answer: 'Deleting your account permanently removes your profile, transactions, budgets, categories, and AI conversation history from our servers. This action cannot be undone.',
     ),
   ];
 

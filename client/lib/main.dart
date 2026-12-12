@@ -14,7 +14,18 @@ Future<void> main() async {
   }
 
   final dependencies = AppDependencies();
+  const visualReview = bool.fromEnvironment('FINPILOT_VISUAL_REVIEW');
+  const reviewRoute = String.fromEnvironment(
+    'FINPILOT_REVIEW_ROUTE',
+    defaultValue: '/splash',
+  );
   runApp(
-    MultiProvider(providers: dependencies.providers, child: const FlowzaApp()),
+    MultiProvider(
+      providers: dependencies.providers,
+      child: FlowzaApp(
+        initialLocation: visualReview ? reviewRoute : '/splash',
+        allowUnauthenticatedRoutes: visualReview,
+      ),
+    ),
   );
 }

@@ -23,11 +23,16 @@ import '../providers/auth_provider.dart';
 import '../shared/widgets/main_navigation_shell.dart';
 
 class AppRouter {
-  AppRouter(this.authProvider, {String initialLocation = '/splash'}) {
+  AppRouter(
+    this.authProvider, {
+    String initialLocation = '/splash',
+    bool allowUnauthenticatedRoutes = false,
+  }) {
     router = GoRouter(
       initialLocation: initialLocation,
       refreshListenable: authProvider,
       redirect: (context, state) {
+        if (allowUnauthenticatedRoutes) return null;
         final loc = state.matchedLocation;
         const publicPaths = {
           '/splash',

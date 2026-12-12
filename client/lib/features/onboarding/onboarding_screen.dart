@@ -35,7 +35,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _OnboardingSlideData(
       icon: Icons.auto_awesome_rounded,
       title: 'Understand your financial habits with AI',
-      subtitle: 'Chat with Flowza AI to log transactions, analyze trends, and generate instant monthly financial reports.',
+      subtitle: 'Chat with FinPilot AI to log transactions, analyze trends, and generate instant monthly financial reports.',
       gradient: AppColors.aiGradient,
     ),
   ];
@@ -66,7 +66,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Flowza AI',
+                    'FinPilot AI',
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: AppColors.primary,
                       fontWeight: FontWeight.w800,

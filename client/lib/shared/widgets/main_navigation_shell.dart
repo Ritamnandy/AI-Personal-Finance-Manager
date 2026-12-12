@@ -102,7 +102,7 @@ class _AiNavIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Tooltip(
-    message: 'Flowza AI',
+    message: 'FinPilot AI',
     child: Container(
       padding: EdgeInsets.all(selected ? 2 : 6),
       decoration: selected

@@ -2,14 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 
-/// Modern skeuomorphic / soft-UI card with subtle inner rim highlight
-/// and realistic layered elevation shadows.
+/// Elevated FinPilot surface with a subtle outline and Stitch elevation.
 class SkeuoCard extends StatelessWidget {
   const SkeuoCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(18),
+    this.padding = const EdgeInsets.all(AppSpacing.cardPadding),
     this.margin = EdgeInsets.zero,
     this.borderRadius,
     this.gradient,
@@ -32,38 +32,11 @@ class SkeuoCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final radius = borderRadius ?? AppRadius.card;
     final surfaceColor =
-        color ?? (isDark ? AppColors.darkSurface : AppColors.lightSurface);
-    final rimColor =
-        borderColor ??
+        color ??
         (isDark
-            ? Colors.white.withValues(alpha: 0.08)
-            : Colors.white.withValues(alpha: 0.9));
-
-    final boxShadow = isDark
-        ? [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.45),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
-            ),
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.06),
-              blurRadius: 12,
-              offset: const Offset(0, -2),
-            ),
-          ]
-        : [
-            BoxShadow(
-              color: const Color(0xFF4F46E5).withValues(alpha: 0.07),
-              blurRadius: 24,
-              offset: const Offset(0, 10),
-            ),
-            BoxShadow(
-              color: Colors.white.withValues(alpha: 0.9),
-              blurRadius: 8,
-              offset: const Offset(-2, -2),
-            ),
-          ];
+            ? AppColors.darkSurfaceElevated
+            : AppColors.lightSurfaceElevated);
+    final outlineColor = borderColor ?? AppColors.lightBorder;
 
     final content = Container(
       margin: margin,
@@ -74,20 +47,18 @@ class SkeuoCard extends StatelessWidget {
         border: Border.all(
           color: gradient != null
               ? Colors.white.withValues(alpha: 0.22)
-              : (isDark ? AppColors.darkBorder : AppColors.lightBorder)
-                    .withValues(alpha: 0.7),
-          width: 1,
+              : (isDark ? AppColors.darkBorder : outlineColor),
         ),
-        boxShadow: boxShadow,
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0D001B3E),
+            blurRadius: 10,
+            offset: Offset(0, 2),
+          ),
+        ],
       ),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: radius,
-          border: Border.all(color: rimColor, width: 0.8),
-        ),
-        padding: padding,
-        child: child,
-      ),
+      padding: padding,
+      child: child,
     );
 
     if (onTap == null) return content;

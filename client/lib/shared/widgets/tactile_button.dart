@@ -44,7 +44,7 @@ class _TactileButtonState extends State<TactileButton> {
         widget.foregroundColor ??
         (widget.outlined
             ? (isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary)
-            : Colors.white);
+            : (isDark ? const Color(0xFF002F64) : Colors.white));
 
     final bg =
         widget.backgroundColor ??

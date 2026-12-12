@@ -9,9 +9,14 @@ import '../providers/auth_provider.dart';
 import 'router.dart';
 
 class FlowzaApp extends StatefulWidget {
-  const FlowzaApp({super.key, this.initialLocation = '/splash'});
+  const FlowzaApp({
+    super.key,
+    this.initialLocation = '/splash',
+    this.allowUnauthenticatedRoutes = false,
+  });
 
   final String initialLocation;
+  final bool allowUnauthenticatedRoutes;
 
   @override
   State<FlowzaApp> createState() => _FlowzaAppState();
@@ -26,6 +31,7 @@ class _FlowzaAppState extends State<FlowzaApp> {
     _appRouter = AppRouter(
       context.read<AuthProvider>(),
       initialLocation: widget.initialLocation,
+      allowUnauthenticatedRoutes: widget.allowUnauthenticatedRoutes,
     );
   }
 

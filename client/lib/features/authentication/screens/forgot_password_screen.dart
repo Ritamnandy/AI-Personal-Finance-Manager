@@ -53,7 +53,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Enter the email associated with your Flowza AI account. We will send you a one-time verification code.',
+                  'Enter the email associated with your FinPilot account. We will send you a one-time verification code.',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 24),

@@ -35,9 +35,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (!mounted) return;
     if (fileBytes > 5 * 1024 * 1024) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Profile image must be 5 MB or smaller.'),
-        ),
+        const SnackBar(content: Text('Profile image must be 5 MB or smaller.')),
       );
       return;
     }
@@ -50,16 +48,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (updated != null) {
       context.read<AuthProvider>().updateLocalUser(updated);
       setState(() => _localAvatarPath = null);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile picture updated.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Profile picture updated.')));
     } else {
       setState(() => _localAvatarPath = null);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            profile.error ?? 'Failed to upload profile picture.',
-          ),
+          content: Text(profile.error ?? 'Failed to upload profile picture.'),
         ),
       );
     }
@@ -192,7 +188,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          user?.name ?? 'Flowza User',
+                          user?.name ?? 'FinPilot User',
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                         const SizedBox(height: 3),

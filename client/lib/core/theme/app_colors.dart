@@ -1,67 +1,67 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Centralized color tokens for Flowza AI (Light & Dark themes).
+/// Centralized FinPilot Meridian color tokens for light and dark themes.
 abstract final class AppColors {
-  // Brand & Primary
-  static const Color primary = Color(0xFF6352E8);
-  static const Color primaryLight = Color(0xFF818CF8);
-  static const Color primaryDark = Color(0xFF4338CA);
-  static const Color secondary = Color(0xFF3B82F6);
-  static const Color accentCyan = Color(0xFF06B6D4);
+  // Brand roles from Stitch.
+  static const Color primary = Color(0xFF00346D);
+  static const Color primaryLight = Color(0xFFAAC7FF);
+  static const Color primaryDark = Color(0xFF00346D);
+  static const Color secondary = Color(0xFF006B57);
+  static const Color accentCyan = Color(0xFF7BD7BD);
 
-  // Light Surfaces
-  static const Color lightBackground = Color(0xFFF4F3FB);
+  // Light surfaces and text roles.
+  static const Color lightBackground = Color(0xFFF9F9FF);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightSurfaceElevated = Color(0xFFFAF9FF);
-  static const Color lightBorder = Color(0xFFE6E3F5);
-  static const Color lightTextPrimary = Color(0xFF14122B);
-  static const Color lightTextSecondary = Color(0xFF646182);
-  static const Color lightTextMuted = Color(0xFF9693B0);
+  static const Color lightSurfaceElevated = Color(0xFFFFFFFF);
+  static const Color lightBorder = Color(0xFFC3C6D2);
+  static const Color lightTextPrimary = Color(0xFF1A1C20);
+  static const Color lightTextSecondary = Color(0xFF434750);
+  static const Color lightTextMuted = Color(0xFF70737D);
 
-  // Dark Surfaces
-  static const Color darkBackground = Color(0xFF0B0E1A);
-  static const Color darkSurface = Color(0xFF151A2D);
-  static const Color darkSurfaceElevated = Color(0xFF1E2540);
-  static const Color darkBorder = Color(0xFF283052);
-  static const Color darkTextPrimary = Color(0xFFF8FAFC);
-  static const Color darkTextSecondary = Color(0xFFA5B0CE);
-  static const Color darkTextMuted = Color(0xFF6B7699);
+  // Dark surfaces and text roles.
+  static const Color darkBackground = Color(0xFF111318);
+  static const Color darkSurface = Color(0xFF111318);
+  static const Color darkSurfaceElevated = Color(0xFF1E2024);
+  static const Color darkBorder = Color(0xFF434750);
+  static const Color darkTextPrimary = Color(0xFFE2E2E8);
+  static const Color darkTextSecondary = Color(0xFFC3C6D2);
+  static const Color darkTextMuted = Color(0xFF8D909B);
 
-  // Semantic Finance Colors
-  static const Color incomeLight = Color(0xFF10B981);
-  static const Color incomeDark = Color(0xFF34D399);
-  static const Color incomeSoftLight = Color(0xFFDDF7EC);
-  static const Color incomeSoftDark = Color(0xFF12352B);
+  // Semantic finance colors.
+  static const Color incomeLight = Color(0xFF006B57);
+  static const Color incomeDark = Color(0xFF7BD7BD);
+  static const Color incomeSoftLight = Color(0xFFD3F8EB);
+  static const Color incomeSoftDark = Color(0xFF037963);
 
-  static const Color expenseLight = Color(0xFFF43F5E);
-  static const Color expenseDark = Color(0xFFFB7185);
-  static const Color expenseSoftLight = Color(0xFFFFE7EC);
-  static const Color expenseSoftDark = Color(0xFF3B1826);
+  static const Color expenseLight = Color(0xFFBA1A1A);
+  static const Color expenseDark = Color(0xFFFFB4AB);
+  static const Color expenseSoftLight = Color(0xFFFFDAD6);
+  static const Color expenseSoftDark = Color(0xFF93000A);
 
-  static const Color warningLight = Color(0xFFF59E0B);
-  static const Color warningDark = Color(0xFFFBBF24);
-  static const Color warningSoftLight = Color(0xFFFEF3C7);
-  static const Color warningSoftDark = Color(0xFF3B2B12);
+  static const Color warningLight = Color(0xFF8C4A00);
+  static const Color warningDark = Color(0xFFFFB785);
+  static const Color warningSoftLight = Color(0xFFFFEDD5);
+  static const Color warningSoftDark = Color(0xFF793B00);
 
-  static const Color info = Color(0xFF3B82F6);
+  static const Color info = Color(0xFF00346D);
 
   // Gradients
   static const LinearGradient balanceCardGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF4F46E5), Color(0xFF6D5DF6), Color(0xFF3B82F6)],
+    colors: [Color(0xFF00346D), Color(0xFF1A4B8C)],
   );
 
   static const LinearGradient aiGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF6366F1), Color(0xFF8B5CF6), Color(0xFF3B82F6)],
+    colors: [Color(0xFF006B57), Color(0xFF037963)],
   );
 
   static const LinearGradient splashGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0xFF13112B), Color(0xFF241D57), Color(0xFF4338CA)],
+    colors: [Color(0xFF111318), Color(0xFF00346D)],
   );
 
   // Helper getters based on brightness
